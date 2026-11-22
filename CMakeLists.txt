@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(AnyDevKit LANGUAGES C CXX)
 include(CTest)
+option(ANYDEVKIT_BUILD_DESKTOP_STARTUP "Build desktop application startup archives" ON)
 
 add_subdirectory(cmake/dependencies)
 

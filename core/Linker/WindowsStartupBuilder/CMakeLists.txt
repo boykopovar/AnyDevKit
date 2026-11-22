@@ -15,7 +15,7 @@ if(MINGW)
     endif()
 endif()
 
-if(MINGW)
+if(MINGW AND ANYDEVKIT_BUILD_DESKTOP_STARTUP)
     add_library(AnyDevKitWindowsStartup STATIC src/Runtime/Entry.cpp src/Runtime/PeRelocations.cpp src/Runtime/Memory.cpp)
     target_include_directories(AnyDevKitWindowsStartup PRIVATE include)
     target_include_directories(AnyDevKitWindowsStartup SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/3rdparty/AnyPS5/core/libs")

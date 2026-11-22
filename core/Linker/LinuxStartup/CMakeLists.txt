@@ -1,4 +1,4 @@
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND ANYDEVKIT_BUILD_DESKTOP_STARTUP)
     enable_language(ASM)
     add_library(AnyDevKitLinuxStartup STATIC src/Entry.cpp src/Start.S)
     target_include_directories(AnyDevKitLinuxStartup PRIVATE include)
