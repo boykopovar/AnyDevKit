@@ -101,6 +101,9 @@ else:
 if not output.is_file() or output.stat().st_size == 0:
     raise RuntimeError(f"Missing output: {output}")
 if options.target != "ps5":
+    parameter = Path("app0/sce_sys/param.json")
+    if (output.parent / parameter).read_bytes() != (project / parameter).read_bytes():
+        raise RuntimeError("Deployed application metadata differs from the project")
     libraries = output.parent / "libs"
     if not (libraries / "libc.prx").is_file():
         raise RuntimeError("Missing runtime in libs directory")
