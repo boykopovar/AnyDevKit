@@ -6,8 +6,8 @@ function(anydevkit_use_release_headers target)
     endif()
     include(FetchContent)
     FetchContent_Declare(AnyDevKitPrxHeaders
-        URL "https://github.com/boykopovar/AnyPS5/releases/download/v0.1.4/prx-headers-v0.1.4.zip"
-        URL_HASH SHA256=e542b7b45810534bf52b077bdfd98608ea879fc732e922b337e72c41877249e3
+        URL "https://github.com/boykopovar/AnyPS5/releases/download/v0.1.6/prx-headers-v0.1.6.zip"
+        URL_HASH SHA256=00aa708a4a9c9ccfd9f576d159550f3c3895b0d472fe5c7cc2a3f41bcaa9a483
     )
     FetchContent_MakeAvailable(AnyDevKitPrxHeaders)
     set(headers "${anydevkitprxheaders_SOURCE_DIR}/include/anyps5")
