@@ -18,6 +18,15 @@ function(adk_add_executable target)
     else()
         set_target_properties(${target} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/dist/${ADK_TARGET}")
         find_program(ADK_READOBJ NAMES llvm-readobj REQUIRED)
+        set(metadata "${PROJECT_SOURCE_DIR}/app0/sce_sys/param.json")
+        set(destination "${PROJECT_SOURCE_DIR}/dist/${ADK_TARGET}/app0/sce_sys/param.json")
+        add_custom_command(OUTPUT "${destination}"
+            COMMAND "${CMAKE_COMMAND}" -E make_directory "${PROJECT_SOURCE_DIR}/dist/${ADK_TARGET}/app0/sce_sys"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${metadata}" "${destination}"
+            DEPENDS "${metadata}"
+            VERBATIM)
+        add_custom_target(${target}_metadata DEPENDS "${destination}")
+        add_dependencies(${target} ${target}_metadata)
         if(ADK_TARGET STREQUAL "windows")
             adk_windows_runtime_manifest(${target})
             set(startup "${ADK_ROOT}/lib/libAnyDevKitWindowsStartup.a")
