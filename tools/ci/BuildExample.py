@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import zipfile
 
 from Calculator3DShaders import generate
 
@@ -95,6 +96,15 @@ run("build", ["cmake", "--build", "--preset", options.target, "--parallel", "4"]
 if options.target == "ps5":
     run("ffpfsc", [adk, "package", "--target", "ps5"])
     output = project / "dist/ps5" / (options.example + ".ffpfsc")
+    run("pkg", [adk, "package", "--target", "ps5", "--format", "pkg"])
+    package = output.with_suffix(".pkg")
+    with package.open("rb") as stream:
+        if stream.read(4) != b"\x7fFIH":
+            raise RuntimeError("Invalid PKG header")
+    with zipfile.ZipFile(package) as archive:
+        content = json.loads((project / "app0/sce_sys/param.json").read_text())["contentId"]
+        if archive.testzip() is not None or not archive.read(f"config/{content}/playgo-chunk.crc"):
+            raise RuntimeError("Invalid PKG install archive")
 else:
     suffix = ".exe" if options.target == "windows" else ""
     output = project / "dist" / options.target / (options.example + suffix)
