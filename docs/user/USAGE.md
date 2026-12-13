@@ -31,21 +31,10 @@ Only imported runtime libraries and their dependencies are copied to `libs`. Dec
 
 ## Package for PS5
 
-```sh
-adk package --target ps5
-```
-
-Output: `dist/ps5/MyApp.ffpfsc`.
-
-For a debug PKG (`dist/ps5/MyApp.pkg`):
-
-```sh
-adk package --target ps5 --format pkg
-```
-
-`adk setup` downloads the [public RSA moduli](https://github.com/pearlxcore/ProsperoPkgTool/tree/2ab6d45f2509dc474c347f7f72fa57b921776e3a/ProsperoPkgTool/Keys) to `<deps>/ps5/pkg`. For older projects, pass `--deps <directory>` pointing to the updated dependencies.
-
-The default passcode is 32 zeros. Each build generates a random image seed. Override either with `--passcode` or `--image-seed` (32 hexadecimal characters each).
+| Format | Command | Output |
+| --- | --- | --- |
+| FFPFSC (default) | `adk package --target ps5 --format ffpfsc` | `dist/ps5/MyApp.ffpfsc` |
+| Debug PKG | `adk package --target ps5 --format pkg` | `dist/ps5/MyApp.pkg` |
 
 An absent `app0/sce_sys/icon0.png` is generated. `pic0.png` and `pic1.png` are optional (3840x2160). An absent `pic1.png` uses `pic0.png`.
 
