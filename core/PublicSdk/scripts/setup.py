@@ -41,6 +41,19 @@ def unpack_asset(info, name, cache, directory):
     return directory
 
 
+def package_moduli(cache, destination):
+    revision = "2ab6d45f2509dc474c347f7f72fa57b921776e3a"
+    base = f"https://raw.githubusercontent.com/pearlxcore/ProsperoPkgTool/{revision}"
+    files = [
+        ("LICENSE", 1068, "17c3f126cbb4d139a5716a4f02034ff89d5d7993cd1fd043159bbac4dc7c34df"),
+        ("ProsperoPkgTool/Keys/passcode.bin", 2688, "81e8283d582f522d8da34565ecd6ab39a38b3d3c0cacef078df97d2b285ec24e"),
+        ("ProsperoPkgTool/Keys/mount_image.bin", 384, "4510462812321cea26b4c0155e363955b16e31b89252b92510accad02eca5cd0")]
+    destination.mkdir()
+    for name, size, digest in files:
+        source = download({"url": f"{base}/{name}", "size": size, "sha256": digest}, cache / "pkg" / revision)
+        shutil.copy2(source, destination / source.name)
+
+
 def prepare(target, root, scratch, cache, anyps5, anycxx, compiler):
     directory = root / target
     platform = "windows" if target == "windows" else "linux"
@@ -79,6 +92,8 @@ def prepare(target, root, scratch, cache, anyps5, anycxx, compiler):
         windows_headers(cache, directory / "sysroot")
     else:
         elf_headers(cache, directory / "sysroot")
+    if target == "ps5":
+        package_moduli(cache, directory / "pkg")
     print(f"Prepared {target}", flush=True)
 
 
