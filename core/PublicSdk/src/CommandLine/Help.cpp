@@ -12,7 +12,8 @@ adk --version
 
 init Name --deps directory [--directory path] [--sdk path] [--title-id ID]
   Creates editable CMake files, adk.json and app0/sce_sys/param.json.
-package --target ps5 [--project directory] [build options]
+package --target ps5 [--format ffpfsc|pkg] [--project directory] [build options]
+  PKG uses public RSA moduli from the project dependencies or --deps directory.
   Reads adk.json; CLI options override project settings. Does not compile.
 setup directory [--target windows|linux|ps5]... [--compiler clang|gcc] [--cache directory] [--anyps5-version tag] [--anycxx-version tag]
   Runs tools/setup.py with system Python 3.11+. No target selects all platforms.
@@ -85,7 +86,7 @@ pfs:
 keys:
   --passcode-moduli file (7 concatenated big-endian 384-byte RSA public moduli)
   --mount-modulus file (one big-endian 384-byte RSA public modulus)
-  --passcode hex32 --image-seed hex32
+  [--passcode hex32 (default 32 zeros)] [--image-seed hex32 (default random)]
 shader options (also shader-pipeline):
   [--target windows|linux|ps5 (default ps5)]
   [--omit-implicit-primitive-id true|false (default true for all targets)]

@@ -7,6 +7,7 @@
 #include <array>
 #include <map>
 #include <limits>
+#include <random>
 #include <stdexcept>
 
 namespace AnyDevKit::PublicSdk {
@@ -98,22 +99,28 @@ Pkg::PackageKeys Options::Keys(Arguments& arguments) {
 
     for (std::size_t i = 0; i < keys.PasscodeModuli.size(); ++i) std::copy_n(moduli.begin() + static_cast<std::ptrdiff_t>(i * 384), 384, keys.PasscodeModuli[i].begin());
     std::copy(mount.begin(), mount.end(), keys.MountModulus.begin());
-    const auto passcode = arguments.Require("passcode");
-    const auto seed = arguments.Require("image-seed");
+    const auto passcode = arguments.Optional("passcode", std::string(32, '0'));
+    const auto seed = arguments.Optional("image-seed");
     const auto hex = [](char c) -> unsigned {
         if (c >= '0' && c <= '9') return static_cast<unsigned>(c - '0');
         if (c >= 'a' && c <= 'f') return static_cast<unsigned>(c - 'a' + 10);
         if (c >= 'A' && c <= 'F') return static_cast<unsigned>(c - 'A' + 10);
         throw std::invalid_argument("Invalid hexadecimal key character");
     };
-    if (passcode.size() != 32 || seed.size() != 32) throw std::invalid_argument("Passcode and image seed must each contain 32 hexadecimal characters");
+    if (passcode.size() != 32 || (!seed.empty() && seed.size() != 32)) throw std::invalid_argument("Passcode and image seed must each contain 32 hexadecimal characters");
 
     for (std::size_t i = 0; i < passcode.size(); ++i) {
         static_cast<void>(hex(passcode[i]));
         keys.Passcode[i] = static_cast<std::byte>(passcode[i]);
     }
 
-    for (std::size_t i = 0; i < keys.ImageSeed.size(); ++i) keys.ImageSeed[i] = static_cast<std::byte>((hex(seed[2 * i]) << 4) | hex(seed[2 * i + 1]));
+    if (seed.empty()) {
+        std::random_device random;
+        std::uniform_int_distribution<unsigned> octet(0, 255);
+        for (auto& byte : keys.ImageSeed) byte = static_cast<std::byte>(octet(random));
+    } else {
+        for (std::size_t i = 0; i < keys.ImageSeed.size(); ++i) keys.ImageSeed[i] = static_cast<std::byte>((hex(seed[2 * i]) << 4) | hex(seed[2 * i + 1]));
+    }
     return keys;
 }
 

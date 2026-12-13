@@ -85,7 +85,7 @@ void ProjectCommand::Init(const std::string& name, Arguments& arguments, const s
         presets["buildPresets"].push_back({{"name", target}, {"configurePreset", target}});
     }
 
-    nlohmann::json options{{"input", "build/ps5/" + name + ".elf"}, {"app0", "app0"}, {"param", "app0/sce_sys/param.json"}, {"output", "dist/ps5/" + name + ".ffpfsc"}, {"workspace", "build/package"}, {"format", "ffpfsc"}, {"module-name", name}, {"file-name", name + ".elf"}, {"elf-sdk-version", "0x02000009"}, {"companion-sdk-version", "0x08050001"}, {"authority", "0x3100000000000002"}, {"application-version", "0"}, {"self-firmware-version", "0"}, {"timestamp", "0"}, {"select-import", nlohmann::json::array({"sceKernelMapDirectMemory,libkernel,libkernel"})}};
+    nlohmann::json options{{"deps", Files::Text(dependencyRoot)}, {"input", "build/ps5/" + name + ".elf"}, {"app0", "app0"}, {"param", "app0/sce_sys/param.json"}, {"output", "dist/ps5/" + name + ".ffpfsc"}, {"workspace", "build/package"}, {"format", "ffpfsc"}, {"module-name", name}, {"file-name", name + ".elf"}, {"elf-sdk-version", "0x02000009"}, {"companion-sdk-version", "0x08050001"}, {"authority", "0x3100000000000002"}, {"application-version", "0"}, {"self-firmware-version", "0"}, {"timestamp", "0"}, {"select-import", nlohmann::json::array({"sceKernelMapDirectMemory,libkernel,libkernel"})}};
     const nlohmann::json config{{"schemaVersion", 1}, {"name", name}, {"targets", {{"ps5", options}}}};
     files.emplace("CMakePresets.json", presets.dump(2) + "\n");
     files.emplace("adk.json", config.dump(2) + "\n");
@@ -109,13 +109,21 @@ void ProjectCommand::Package(Arguments& arguments) {
     if (config.at("name").get<std::string>().empty()) throw std::invalid_argument("Empty project name");
     Json::Fields(config.at("targets"), {"ps5"});
     const auto& options = config.at("targets").at(target);
-    const std::set<std::string> paths{"input", "app0", "param", "output", "workspace", "passcode-moduli", "mount-modulus"};
+    const std::set<std::string> paths{"deps", "input", "app0", "param", "output", "workspace", "passcode-moduli", "mount-modulus"};
     std::set<std::string> allowed = paths;
 
     for (const auto& name : {"format", "module-name", "file-name", "elf-sdk-version", "companion-sdk-version", "heap-size", "select-import", "select-module", "authority", "application-version", "self-firmware-version", "block-size", "timestamp", "case-insensitive", "passcode", "image-seed"}) allowed.insert(name);
     Json::Fields(options, allowed);
+    const auto format = arguments.Optional("format", options.value("format", std::string{}));
+    if (format != "ffpfsc" && format != "pkg") throw std::invalid_argument("Supported package formats: ffpfsc, pkg");
+    const bool pkg = format == "pkg";
     std::map<std::string, std::vector<std::string>> defaults;
+    defaults["format"] = {format};
+
     for (const auto& [name, value] : options.items()) {
+        if (name == "format") continue;
+        if (!pkg && (name == "deps" || name == "passcode-moduli" || name == "mount-modulus" || name == "passcode" || name == "image-seed")) continue;
+        if (pkg && (name == "block-size" || name == "case-insensitive")) continue;
         if (name == "case-insensitive") {
             if (!value.is_boolean()) throw std::invalid_argument("case-insensitive must be boolean");
             defaults[name] = {value.get<bool>() ? "true" : "false"};
@@ -125,12 +133,33 @@ void ProjectCommand::Package(Arguments& arguments) {
             for (const auto& item : value) defaults[name].push_back(item.get<std::string>());
         } else {
             auto text = value.is_string() ? value.get<std::string>() : value.is_number_unsigned() ? value.dump() : throw std::invalid_argument("Expected string or unsigned integer: " + name);
-            if (paths.contains(name)) text = Files::Text(project / Files::Path(text));
+            if (paths.contains(name)) {
+                if (text.empty()) throw std::invalid_argument("Empty project path: " + name);
+                text = Files::Text(project / Files::Path(text));
+            }
+            if (name == "output") {
+                auto path = Files::Path(text);
+                if (path.extension() == ".ffpfsc" || path.extension() == ".pkg") text = Files::Text(path.replace_extension("." + format));
+            }
+            if (name == "workspace" && pkg) {
+                auto path = Files::Path(text);
+                if (path.filename().empty()) path = path.parent_path();
+                path += "-pkg";
+                text = Files::Text(path);
+            }
             defaults[name] = {text};
         }
     }
 
     arguments.MergeDefaults(defaults);
+    if (pkg) {
+        const auto dependencies = arguments.Optional("deps");
+        if (!dependencies.empty()) {
+            const auto directory = Files::Path(dependencies) / "ps5/pkg";
+            arguments.MergeDefaults({{"passcode-moduli", {Files::Text(directory / "passcode.bin")}}, {"mount-modulus", {Files::Text(directory / "mount_image.bin")}}});
+        }
+    }
+
     const auto output = arguments.Require("output");
     const auto workspace = arguments.Require("workspace");
     arguments.MergeDefaults({{"output", {output}}, {"workspace", {workspace}}});
