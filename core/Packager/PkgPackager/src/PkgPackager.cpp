@@ -66,6 +66,7 @@ void PkgPackager::PackDirectory(const std::filesystem::path& input, const std::f
     using namespace Pkg;
     using Pfs::ImageWriter;
     const auto generatedParam = ParamBuilder::Build(options.Parameters);
+    if (!options.Parameters.TitleId.starts_with("PPSA")) throw std::invalid_argument("PS5 PKG title ID must begin with PPSA");
     const auto parameterData = Bytes(options.ParameterJson ? *options.ParameterJson : generatedParam);
     if (options.Timestamp < 0) throw std::invalid_argument("Negative PKG timestamp");
     const auto root = std::filesystem::canonical(input);
