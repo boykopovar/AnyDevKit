@@ -86,7 +86,8 @@ pfs:
 keys:
   --passcode-moduli file (7 concatenated big-endian 384-byte RSA public moduli)
   --mount-modulus file (one big-endian 384-byte RSA public modulus)
-  [--passcode hex32 (default 32 zeros)] [--image-seed hex32 (default random)]
+  [--passcode hex32 (default 32 zeros)] [--image-seed hex32 (default plaintext outer PFS)]
+  An explicit image seed encrypts the outer PFS.
 shader options (also shader-pipeline):
   [--target windows|linux|ps5 (default ps5)]
   [--omit-implicit-primitive-id true|false (default true for all targets)]
