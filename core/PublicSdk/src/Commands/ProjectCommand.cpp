@@ -43,7 +43,7 @@ void ProjectCommand::Init(const std::string& name, Arguments& arguments, const s
     auto suffix = std::to_string(hash % 100000);
     suffix.insert(0, 5 - suffix.size(), '0');
     ApplicationParameters parameters;
-    parameters.TitleId = arguments.Optional("title-id", "PPSA" + suffix);
+    parameters.TitleId = arguments.Optional("title-id", "FAKE" + suffix);
     parameters.ContentId = "IV0000-" + parameters.TitleId + "_00-ANYDEVKIT0000001";
     if (parameters.TitleId.size() != 9 || !std::ranges::all_of(std::string_view(parameters.TitleId).substr(4), [](char c) { return c >= '0' && c <= '9'; })) throw std::invalid_argument("Title ID must end with five digits");
     std::random_device random;
