@@ -1,4 +1,5 @@
 #include "Builder/OuterImageBuilder.hpp"
+#include "Domain/PackageKeys.hpp"
 #include "Aes.hpp"
 #include "Sha256.hpp"
 #include "Sha3.hpp"
@@ -51,7 +52,7 @@ OuterImageInfo OuterImageBuilder::Build(const std::filesystem::path& inner, cons
             std::copy(data.begin(), data.end(), block.begin());
             if (index >= digests.size()) digests.resize(static_cast<std::size_t>(index) + 1);
             digests[index] = Crypto::Sha3::Compute(block);
-            if (!plaintext) {
+            if (!plaintext && !std::equal(seed.begin(), seed.end(), PlaintextImageSeed.begin())) {
                 std::array<std::byte, 16> tweak{};
                 ImageWriter::Put(tweak, 0, index | (signedBlock ? 0x800000000000ull : 0), 8);
                 Crypto::Aes::EncryptXts(block, xtsKey, tweak);

@@ -7,7 +7,6 @@
 #include <array>
 #include <map>
 #include <limits>
-#include <random>
 #include <stdexcept>
 
 namespace AnyDevKit::PublicSdk {
@@ -115,9 +114,7 @@ Pkg::PackageKeys Options::Keys(Arguments& arguments) {
     }
 
     if (seed.empty()) {
-        std::random_device random;
-        std::uniform_int_distribution<unsigned> octet(0, 255);
-        for (auto& byte : keys.ImageSeed) byte = static_cast<std::byte>(octet(random));
+        keys.ImageSeed = Pkg::PlaintextImageSeed;
     } else {
         for (std::size_t i = 0; i < keys.ImageSeed.size(); ++i) keys.ImageSeed[i] = static_cast<std::byte>((hex(seed[2 * i]) << 4) | hex(seed[2 * i + 1]));
     }
