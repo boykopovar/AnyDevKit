@@ -1,0 +1,119 @@
+name: build standalone elf
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  elf:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            host: windows
+            target: windows
+          - os: windows-2022
+            host: windows
+            target: ps5
+          - os: ubuntu-24.04
+            host: linux
+            target: linux
+          - os: ubuntu-24.04
+            host: linux
+            target: ps5
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_COMPILERCHECK: content
+      CCACHE_COMPRESS: 'true'
+      CCACHE_MAXSIZE: 512M
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: adk-${{ matrix.host }}
+          path: artifacts
+      - name: Install Linux tools
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-
+          sudo apt-get install --no-install-recommends clang-18 llvm-18 lld-18 ninja-build ccache
+          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+      - name: Install Windows tools
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-clang
+            mingw-w64-ucrt-x86_64-llvm-tools
+            mingw-w64-ucrt-x86_64-lld
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-ccache
+      - name: Configure Windows tool paths
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $toolRoot = Join-Path $env:RUNNER_TEMP 'msys64/ucrt64/bin'
+          if (-not (Test-Path "$toolRoot/clang.exe")) { throw 'Missing UCRT64 compiler' }
+          $toolRoot >> $env:GITHUB_PATH
+      - name: Restore compiler cache
+        id: compiler_cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-v1-elf-${{ runner.os }}-${{ matrix.target }}-${{ github.sha }}
+          restore-keys: ccache-v1-elf-${{ runner.os }}-${{ matrix.target }}-
+      - name: Initialize compiler cache
+        id: init_cache
+        shell: bash
+        run: |
+          ccache --version
+          ccache --zero-stats
+      - name: Extract SDK
+        shell: bash
+        run: python tools/ci/ExtractSdk.py --packages artifacts --directory build/sdk
+      - name: Install release dependencies
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.target }}
+        run: build/sdk/bin/adk setup build/dependencies --target "$TARGET"
+      - name: Build and verify standalone ELF
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: python tools/ci/BuildStandaloneElf.py --sdk build/sdk --deps build/dependencies --directory build/elf-project --target "$TARGET"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: elf-logs-${{ matrix.host }}-${{ matrix.target }}
+          path: build/elf-project/logs/
+          if-no-files-found: ignore
+          compression-level: 0
+      - name: Compiler cache statistics
+        if: always() && steps.init_cache.outcome == 'success'
+        shell: bash
+        run: ccache --show-stats
+      - name: Save compiler cache
+        if: always() && steps.init_cache.outcome == 'success' && steps.compiler_cache.outcome == 'success' && steps.compiler_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.compiler_cache.outputs.cache-primary-key }}
