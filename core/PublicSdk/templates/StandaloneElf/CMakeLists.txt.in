@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(@NAME@ LANGUAGES C CXX)
+find_package(AnyDevKit CONFIG REQUIRED)
+adk_add_elf(@NAME@ src/Main.cpp)
+if(NOT ADK_TARGET STREQUAL "ps5")
+    adk_link_libraries(@NAME@ libc libkernel)
+endif()

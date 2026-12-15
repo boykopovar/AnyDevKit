@@ -10,8 +10,9 @@ void Help::Print(std::string_view command) {
     constexpr std::string_view text = R"HELP(adk <command> [options]
 adk --version
 
-init Name --deps directory [--directory path] [--sdk path] [--title-id ID]
-  Creates editable CMake files, adk.json and app0/sce_sys/param.json.
+init Name --deps directory [--kind app|elf] [--directory path] [--sdk path] [--title-id ID]
+  app is the default and creates CMake files, adk.json and app0/sce_sys/param.json.
+  elf creates a standalone ELF Loader project for PS5, Windows and Linux.
 package --target ps5 [--format ffpfsc|pkg] [--project directory] [build options]
   PKG uses public RSA moduli from the project dependencies or --deps directory.
   Reads adk.json; CLI options override project settings. Does not compile.

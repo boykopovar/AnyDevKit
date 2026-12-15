@@ -58,3 +58,14 @@ adk package --target ps5
 
 PS5 image: `dist/ps5/MyApp.ffpfsc`.
 
+## Standalone ELF
+
+```sh
+adk init MyTool --kind elf --deps .adk
+cd MyTool
+cmake --preset <target>
+cmake --build --preset <target>
+```
+
+Use `windows`, `linux` or `ps5` as `<target>`. The PS5 output is `dist/ps5/MyTool.elf` for an ELF Loader. It has no application metadata, PRX imports or C++ runtime; `adk package` does not apply. Desktop outputs are `dist/windows/MyTool.exe` and `dist/linux/MyTool`.
+

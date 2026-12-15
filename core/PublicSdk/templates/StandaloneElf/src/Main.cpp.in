@@ -1,0 +1,5 @@
+int main() {
+    int total = 0;
+    for (int value = 1; value <= 10; ++value) total += value;
+    return total == 55 ? 0 : 1;
+}

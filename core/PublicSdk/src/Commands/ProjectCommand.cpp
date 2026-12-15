@@ -5,6 +5,7 @@
 #include "ParamBuilder.hpp"
 #include <algorithm>
 #include <array>
+#include <optional>
 #include <random>
 #include <stdexcept>
 
@@ -37,31 +38,35 @@ void ProjectCommand::Init(const std::string& name, Arguments& arguments, const s
     const auto sdk = std::filesystem::canonical(Files::Path(arguments.Optional("sdk", Files::Text(sdkRoot))));
     const auto dependencyRoot = std::filesystem::canonical(Files::Path(arguments.Require("deps")));
     if (!std::filesystem::is_directory(dependencyRoot)) throw std::invalid_argument("Dependency path must be a directory");
-    std::uint32_t hash = 2166136261u;
-
-    for (unsigned char c : name) hash = (hash ^ c) * 16777619u;
-    auto suffix = std::to_string(hash % 100000);
-    suffix.insert(0, 5 - suffix.size(), '0');
-    ApplicationParameters parameters;
-    parameters.TitleId = arguments.Optional("title-id", "FAKE" + suffix);
-    parameters.ContentId = "IV0000-" + parameters.TitleId + "_00-ANYDEVKIT0000001";
-    if (parameters.TitleId.size() != 9 || !std::ranges::all_of(std::string_view(parameters.TitleId).substr(4), [](char c) { return c >= '0' && c <= '9'; })) throw std::invalid_argument("Title ID must end with five digits");
-    std::random_device random;
-    auto conceptSuffix = std::to_string(std::uniform_int_distribution<unsigned>(0, 999)(random));
-    conceptSuffix.insert(0, 3 - conceptSuffix.size(), '0');
-    parameters.ConceptId = parameters.TitleId.substr(4) + conceptSuffix;
-    parameters.ContentVersion = "01.000.000";
-    parameters.MasterVersion = "01.00";
-    parameters.DefaultLanguage = "en-US";
-    parameters.Titles.emplace("en-US", name);
-    parameters.RequiredSystemSoftwareVersion = 0x0200000000000000;
-    parameters.SdkVersion = 0x0200000000000000;
-    parameters.Attribute3 = 0x40;
+    const auto kind = arguments.Optional("kind", "app");
+    if (kind != "app" && kind != "elf") throw std::invalid_argument("Project kind must be app or elf");
+    std::optional<std::string> metadata;
+    if (kind == "app") {
+        std::uint32_t hash = 2166136261u;
+        for (unsigned char c : name) hash = (hash ^ c) * 16777619u;
+        auto suffix = std::to_string(hash % 100000);
+        suffix.insert(0, 5 - suffix.size(), '0');
+        ApplicationParameters parameters;
+        parameters.TitleId = arguments.Optional("title-id", "FAKE" + suffix);
+        parameters.ContentId = "IV0000-" + parameters.TitleId + "_00-ANYDEVKIT0000001";
+        if (parameters.TitleId.size() != 9 || !std::ranges::all_of(std::string_view(parameters.TitleId).substr(4), [](char c) { return c >= '0' && c <= '9'; })) throw std::invalid_argument("Title ID must end with five digits");
+        std::random_device random;
+        auto conceptSuffix = std::to_string(std::uniform_int_distribution<unsigned>(0, 999)(random));
+        conceptSuffix.insert(0, 3 - conceptSuffix.size(), '0');
+        parameters.ConceptId = parameters.TitleId.substr(4) + conceptSuffix;
+        parameters.ContentVersion = "01.000.000";
+        parameters.MasterVersion = "01.00";
+        parameters.DefaultLanguage = "en-US";
+        parameters.Titles.emplace("en-US", name);
+        parameters.RequiredSystemSoftwareVersion = 0x0200000000000000;
+        parameters.SdkVersion = 0x0200000000000000;
+        parameters.Attribute3 = 0x40;
+        metadata = ParamBuilder::Build(parameters);
+    }
     arguments.Finish();
-    const auto metadata = ParamBuilder::Build(parameters);
     Files::RequireNew(directory);
     std::map<std::filesystem::path, std::string> files;
-    const auto templates = sdk / "share/AnyDevKit/templates/BouncingTitle";
+    const auto templates = sdk / "share/AnyDevKit/templates" / (kind == "app" ? "BouncingTitle" : "StandaloneElf");
 
     for (const auto& entry : std::filesystem::recursive_directory_iterator(templates)) {
         if (!entry.is_regular_file()) continue;
@@ -85,13 +90,15 @@ void ProjectCommand::Init(const std::string& name, Arguments& arguments, const s
         presets["buildPresets"].push_back({{"name", target}, {"configurePreset", target}});
     }
 
-    nlohmann::json options{{"deps", Files::Text(dependencyRoot)}, {"input", "build/ps5/" + name + ".elf"}, {"app0", "app0"}, {"param", "app0/sce_sys/param.json"}, {"output", "dist/ps5/" + name + ".ffpfsc"}, {"workspace", "build/package"}, {"format", "ffpfsc"}, {"module-name", name}, {"file-name", name + ".elf"}, {"elf-sdk-version", "0x02000009"}, {"companion-sdk-version", "0x08050001"}, {"authority", "0x3100000000000002"}, {"application-version", "0"}, {"self-firmware-version", "0"}, {"timestamp", "0"}, {"select-import", nlohmann::json::array({"sceKernelMapDirectMemory,libkernel,libkernel"})}};
-    const nlohmann::json config{{"schemaVersion", 1}, {"name", name}, {"targets", {{"ps5", options}}}};
     files.emplace("CMakePresets.json", presets.dump(2) + "\n");
-    files.emplace("adk.json", config.dump(2) + "\n");
-    files.emplace("app0/sce_sys/param.json", metadata);
+    if (kind == "app") {
+        nlohmann::json options{{"deps", Files::Text(dependencyRoot)}, {"input", "build/ps5/" + name + ".elf"}, {"app0", "app0"}, {"param", "app0/sce_sys/param.json"}, {"output", "dist/ps5/" + name + ".ffpfsc"}, {"workspace", "build/package"}, {"format", "ffpfsc"}, {"module-name", name}, {"file-name", name + ".elf"}, {"elf-sdk-version", "0x02000009"}, {"companion-sdk-version", "0x08050001"}, {"authority", "0x3100000000000002"}, {"application-version", "0"}, {"self-firmware-version", "0"}, {"timestamp", "0"}, {"select-import", nlohmann::json::array({"sceKernelMapDirectMemory,libkernel,libkernel"})}};
+        const nlohmann::json config{{"schemaVersion", 1}, {"name", name}, {"targets", {{"ps5", options}}}};
+        files.emplace("adk.json", config.dump(2) + "\n");
+        files.emplace("app0/sce_sys/param.json", *metadata);
+    }
     std::filesystem::create_directory(directory);
-    std::filesystem::create_directories(directory / "shaders");
+    if (kind == "app") std::filesystem::create_directories(directory / "shaders");
 
     for (const auto& [path, text] : files) {
         std::filesystem::create_directories((directory / path).parent_path());
