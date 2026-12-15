@@ -15,6 +15,12 @@
 #include <string_view>
 #include <vector>
 
+#ifdef __APPLE__
+#include <CoreFoundation/CoreFoundation.h>
+#include <Security/Security.h>
+#include <type_traits>
+#endif
+
 namespace AnyDevKit::PublicSdk {
 
 namespace {
@@ -30,6 +36,41 @@ struct HeadersDeleter {
 };
 
 using Headers = std::unique_ptr<curl_slist, HeadersDeleter>;
+
+#ifdef __APPLE__
+std::string appleCertificates() {
+    CFArrayRef anchors = nullptr;
+    if (SecTrustCopyAnchorCertificates(&anchors) != errSecSuccess || !anchors) throw std::runtime_error("Cannot read macOS trust anchors");
+    std::unique_ptr<std::remove_pointer_t<CFArrayRef>, decltype(&CFRelease)> owner(anchors, CFRelease);
+    constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string result;
+    for (CFIndex index = 0; index < CFArrayGetCount(anchors); ++index) {
+        const auto certificate = static_cast<SecCertificateRef>(CFArrayGetValueAtIndex(anchors, index));
+        CFDataRef data = SecCertificateCopyData(certificate);
+        if (!data) throw std::runtime_error("Cannot read macOS certificate");
+        std::unique_ptr<std::remove_pointer_t<CFDataRef>, decltype(&CFRelease)> dataOwner(data, CFRelease);
+        const auto* bytes = CFDataGetBytePtr(data);
+        const auto length = static_cast<std::size_t>(CFDataGetLength(data));
+        result += "-----BEGIN CERTIFICATE-----\n";
+        std::size_t column = 0;
+        for (std::size_t offset = 0; offset < length; offset += 3) {
+            const auto first = bytes[offset];
+            const auto second = offset + 1 < length ? bytes[offset + 1] : 0;
+            const auto third = offset + 2 < length ? bytes[offset + 2] : 0;
+            result += alphabet[first >> 2];
+            result += alphabet[((first & 3) << 4) | (second >> 4)];
+            result += offset + 1 < length ? alphabet[((second & 15) << 2) | (third >> 6)] : '=';
+            result += offset + 2 < length ? alphabet[third & 63] : '=';
+            column += 4;
+            if (column == 64) { result += '\n'; column = 0; }
+        }
+        if (column) result += '\n';
+        result += "-----END CERTIFICATE-----\n";
+    }
+    if (result.empty()) throw std::runtime_error("macOS trust store is empty");
+    return result;
+}
+#endif
 
 std::string encode(std::string_view text) {
     std::string result;
@@ -108,6 +149,11 @@ void perform(std::string_view url, curl_write_callback callback, void* context) 
     curl_easy_setopt(handle.get(), CURLOPT_USERAGENT, "AnyDevKit-dependencies");
     curl_easy_setopt(handle.get(), CURLOPT_WRITEFUNCTION, callback);
     curl_easy_setopt(handle.get(), CURLOPT_WRITEDATA, context);
+#ifdef __APPLE__
+    static const std::string certificates = appleCertificates();
+    curl_blob authorities{const_cast<char*>(certificates.data()), certificates.size(), CURL_BLOB_COPY};
+    curl_easy_setopt(handle.get(), CURLOPT_CAINFO_BLOB, &authorities);
+#endif
     Headers headers(curl_slist_append(nullptr, "Accept: application/vnd.github+json"));
     if (!headers) throw std::runtime_error("Cannot create HTTPS headers");
     if (address.starts_with("https://api.github.com/")) {
