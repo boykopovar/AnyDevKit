@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #include "Graphics/Pipeline.hpp"
 #include "Error.hpp"
 #include "prx/libSceAgc/libSceAgc.hpp"

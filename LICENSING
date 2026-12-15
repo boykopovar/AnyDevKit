@@ -1,0 +1,23 @@
+Default: GPL-2.0-only (LICENSE).
+
+MIT-0 (licences/AnyDevKit-MIT-0.txt):
+core/PublicSdk/templates/BouncingTitle/**
+core/Linker/LinuxStartup/include/Entry.hpp
+core/Linker/LinuxStartup/src/Entry.cpp
+core/Linker/LinuxStartup/src/Start.S
+core/Linker/WindowsStartupBuilder/include/Runtime/**
+core/Linker/WindowsStartupBuilder/include/WindowsStartupBuilder.hpp
+core/Linker/WindowsStartupBuilder/src/Runtime/**
+core/Linker/WindowsStartupBuilder/src/WindowsStartupBuilder.cpp
+core/Linker/Ps5ElfBuilder/include/Builder/StartupBuilder.hpp
+core/Linker/Ps5ElfBuilder/include/Builder/UnwindBuilder.hpp
+core/Linker/Ps5ElfBuilder/include/Writer/ElfWriter.hpp
+core/Linker/Ps5ElfBuilder/src/Builder/StartupBuilder.cpp
+core/Linker/Ps5ElfBuilder/src/Builder/UnwindBuilder.cpp
+core/Linker/Ps5ElfBuilder/src/Writer/ElfWriter.cpp
+core/Linker/LibcModuleBuilder/include/**
+core/Linker/LibcModuleBuilder/src/**
+cmake/sdk/EmbedShader.cmake
+
+AnyDevKit-authored source and machine code emitted by these files is MIT-0. Input code and third-party components retain their own licenses.
+Contributions to MIT-0 files must be licensed under MIT-0.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #include "Application.hpp"
 #include "Error.hpp"
 #include "prx/libkernel/Time/include/Time.hpp"

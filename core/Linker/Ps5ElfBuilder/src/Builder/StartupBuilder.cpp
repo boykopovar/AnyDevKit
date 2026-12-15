@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #include "Builder/StartupBuilder.hpp"
 #include "Writer/BinaryWriter.hpp"
 

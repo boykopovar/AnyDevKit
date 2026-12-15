@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #ifndef @NAME@_Graphics_Font_hpp
 #define @NAME@_Graphics_Font_hpp
 #include <array>

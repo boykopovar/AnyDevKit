@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #ifndef ANYDEVKIT_PS5_ELF_WRITER_HPP
 #define ANYDEVKIT_PS5_ELF_WRITER_HPP
 

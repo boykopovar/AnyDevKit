@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #ifndef @NAME@_Animation_BouncingTitle_hpp
 #define @NAME@_Animation_BouncingTitle_hpp
 #include <array>

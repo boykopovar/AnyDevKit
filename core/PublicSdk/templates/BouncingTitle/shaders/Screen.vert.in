@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #version 450
 struct Frame {
     vec4 rectangle;
