@@ -23,6 +23,9 @@ startup = "libAnyDevKitWindowsStartup.a" if sys.platform == "win32" else "libAny
 for path in [adk, sdk / "lib" / startup, sdk / "LICENSE", sdk / "tools/setup.py", sdk / "lib/cmake/AnyDevKit/AnyDevKitConfig.cmake", sdk / "share/AnyDevKit/docs/USAGE.md"]:
     if not path.is_file():
         raise RuntimeError(f"Missing installed file: {path}")
+for name in ["AnyDevKit", "AnyPS5", "glslang", "json", "lodepng", "opengnm", "opengnm-psbc", "ps5-nid-map", "SPIRV-Headers", "Vulkan-Headers"]:
+    if not (sdk / "licences" / name).is_dir() or not any(path.is_file() for path in (sdk / "licences" / name).rglob("*")):
+        raise RuntimeError(f"Missing license files: {name}")
 subprocess.run([adk, "--help"], check=True, cwd=root)
 subprocess.run([sys.executable, sdk / "tools/setup.py", "--help"], check=True, cwd=root)
 result = subprocess.run([adk, "setup", str(root), "--target", "ps5"], capture_output=True, text=True, cwd=root)

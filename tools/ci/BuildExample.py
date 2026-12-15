@@ -1,11 +1,14 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
+import zipfile
 
 from Calculator3DShaders import generate
+from ExampleLicences import files as licence_files
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--sdk", type=Path, required=True)
@@ -59,7 +62,7 @@ else:
             shutil.copy2(calculator3D / "shaders" / name, project / "shaders" / name)
         generate(adk, project, options.target, interface_only=True)
         includes.append("generated")
-        definitions = "ANYDEVKIT_CPP_HEADLESS=0"
+        definitions = "ANYDEVKIT_CPP_HEADLESS=" + ("0" if options.target == "ps5" else "1")
     cmake = f"cmake_minimum_required(VERSION 3.22.1)\nproject({options.example} LANGUAGES C CXX)\nfind_package(AnyDevKit CONFIG REQUIRED)\n"
     cmake += f"adk_add_executable({options.example}\n" + "\n".join("    " + source for source in sources) + ")\n"
     cmake += f"adk_link_libraries({options.example} " + " ".join(libraries) + ")\n"
@@ -93,14 +96,30 @@ for entry in commands:
         raise RuntimeError("Application compilation references the AnyPS5 submodule")
 run("build", ["cmake", "--build", "--preset", options.target, "--parallel", "4"])
 if options.target == "ps5":
+    for source, destination in licence_files(sdk, dependencies, options.target):
+        path = project / "app0/licences" / destination
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, path)
     run("ffpfsc", [adk, "package", "--target", "ps5"])
     output = project / "dist/ps5" / (options.example + ".ffpfsc")
+    run("pkg", [adk, "package", "--target", "ps5", "--format", "pkg"])
+    package = output.with_suffix(".pkg")
+    with package.open("rb") as stream:
+        if stream.read(4) != b"\x7fFIH":
+            raise RuntimeError("Invalid PKG header")
+    with zipfile.ZipFile(package) as archive:
+        content = json.loads((project / "app0/sce_sys/param.json").read_text())["contentId"]
+        if archive.testzip() is not None or not archive.read(f"config/{content}/playgo-chunk.crc"):
+            raise RuntimeError("Invalid PKG install archive")
 else:
     suffix = ".exe" if options.target == "windows" else ""
     output = project / "dist" / options.target / (options.example + suffix)
 if not output.is_file() or output.stat().st_size == 0:
     raise RuntimeError(f"Missing output: {output}")
 if options.target != "ps5":
+    parameter = Path("app0/sce_sys/param.json")
+    if (output.parent / parameter).read_bytes() != (project / parameter).read_bytes():
+        raise RuntimeError("Deployed application metadata differs from the project")
     libraries = output.parent / "libs"
     if not (libraries / "libc.prx").is_file():
         raise RuntimeError("Missing runtime in libs directory")
@@ -108,5 +127,22 @@ if options.target != "ps5":
         raise RuntimeError("Runtime library outside libs directory")
     if options.target == "windows" and not (libraries / "libs.manifest").is_file():
         raise RuntimeError("Missing Windows runtime manifest")
+    if options.example == "CppStandardLibrary":
+        report = project / "CppStandardLibrary-results.txt"
+        try:
+            run("headless", [output])
+        finally:
+            if report.is_file():
+                result = report.read_text(encoding="utf-8")
+                (logs / report.name).write_text(result, encoding="utf-8")
+                print(result, flush=True)
+        lines = report.read_text(encoding="utf-8").splitlines()
+        summary = re.fullmatch(r"CppStandardLibrary: ([0-9]+) groups, 0 failures", lines[-1]) if lines else None
+        if summary is None or int(summary.group(1)) == 0:
+            raise RuntimeError("Invalid CppStandardLibrary summary")
+        started = [line[4:] for line in lines if line.startswith("RUN ")]
+        passed = [line[5:] for line in lines if line.startswith("PASS ")]
+        if len(started) != int(summary.group(1)) or started != passed:
+            raise RuntimeError("CppStandardLibrary report does not match executed checks")
 print(f"Built {options.example} for {options.target}: {output}", flush=True)
 

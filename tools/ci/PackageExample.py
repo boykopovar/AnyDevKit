@@ -5,8 +5,11 @@ import shutil
 import tarfile
 import zipfile
 
+from ExampleLicences import files as licence_files
+
 parser = argparse.ArgumentParser()
 parser.add_argument("--project", type=Path, required=True)
+parser.add_argument("--sdk", type=Path, required=True)
 parser.add_argument("--deps", type=Path, required=True)
 parser.add_argument("--directory", type=Path, required=True)
 parser.add_argument("--target", choices=["windows", "linux", "ps5"], required=True)
@@ -19,6 +22,9 @@ options.directory.mkdir(parents=True, exist_ok=False)
 name = f"{options.example}-{options.version}-{options.target}-x86_64"
 source = options.project / "dist" / options.target
 if options.target == "ps5":
+    for _, destination in licence_files(options.sdk, options.deps, options.target):
+        if not (options.project / "app0/licences" / destination).is_file():
+            raise RuntimeError("Missing PS5 example license: " + destination)
     package = options.directory / (name + ".ffpfsc")
     shutil.copy2(source / (options.example + ".ffpfsc"), package)
 else:
@@ -27,12 +33,10 @@ else:
         raise RuntimeError("Missing desktop executable")
     if not (source / "libs/libc.prx").is_file():
         raise RuntimeError("Missing desktop runtime")
-    parameter = options.project / "app0/sce_sys/param.json"
+    parameter = source / "app0/sce_sys/param.json"
     if not parameter.is_file():
         raise RuntimeError("Missing application metadata")
-    repository = Path(__file__).resolve().parents[2]
-    extras = [(parameter, "app0/sce_sys/param.json"), (repository / "LICENSE", "LICENSE"), (options.deps / "AnyPS5-LICENSE", "licenses/AnyPS5-LICENSE"), (options.deps / options.target / "anycxx/LICENSE.TXT", "licenses/llvm-cxx-ps-LICENSE.TXT")]
-    extras.append((options.deps / options.target / "anycxx/share/licenses/compiler-rt-LICENSE.TXT", "licenses/compiler-rt-LICENSE.TXT"))
+    extras = [(source, "licences/" + destination) for source, destination in licence_files(options.sdk, options.deps, options.target)]
     if options.target == "windows":
         package = options.directory / (name + ".zip")
         with zipfile.ZipFile(package, "x", compression=zipfile.ZIP_DEFLATED) as archive:

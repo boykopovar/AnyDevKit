@@ -2,6 +2,7 @@
 #include "CommandLine/Options.hpp"
 #include "IO/Files.hpp"
 #include "Pipeline/ApplicationBuilder.hpp"
+#include <iostream>
 #include <stdexcept>
 
 namespace AnyDevKit::PublicSdk {
@@ -32,6 +33,7 @@ void BuildCommand::Run(std::string_view command, Arguments& arguments) {
     options.Elf = Options::Elf(arguments);
     options.Eboot = Options::Eboot(arguments);
     if (options.Format == PackageFormat::Pkg) {
+        if (!options.Parameters.TitleId.starts_with("PPSA")) std::cerr << "warning: PS5 may refuse to launch this PKG because the title ID does not begin with PPSA\n";
         options.Keys = Options::Keys(arguments);
         options.Pfs.Timestamp = Options::Timestamp(arguments);
     } else options.Pfs = Options::Pfs(arguments);

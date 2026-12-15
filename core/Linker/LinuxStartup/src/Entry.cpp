@@ -1,8 +1,8 @@
 #include "Entry.hpp"
-#include "prx/libc/include/Api.hpp"
 #include "prx/libc/include/ApplicationHeap.hpp"
 #include <array>
 #include <cstdint>
+#include <cstdlib>
 
 extern "C" {
 extern void (*__init_array_start[])();
@@ -32,10 +32,9 @@ void AnyDevKitLinuxEntry(int argc, char** argv) {
     libcParameters[6] = reinterpret_cast<std::uintptr_t>(allocator.data());
     processParameters[7] = reinterpret_cast<std::uintptr_t>(libcParameters.data());
     ApplicationHeapInitialize_nid_no_patch(processParameters.data());
-    if (atexit_nid_postfix(finalize) != 0) throw StartupError{"Cannot register process finalization"};
+    if (std::atexit(finalize) != 0) throw StartupError{"Cannot register process finalization"};
 
     for (auto current = __init_array_start; current != __init_array_end; ++current) (*current)();
-    exit_nid_postfix(AnyDevKitLinuxMain(argc, argv));
-    throw StartupError{"Process exit returned"};
+    std::exit(AnyDevKitLinuxMain(argc, argv));
 }
 

@@ -66,10 +66,8 @@ PackageKeyData KeyBuilder::Build(std::string_view contentId, const PackageKeys& 
     }
 
     result.ImageKey.resize(2048);
-    const auto imageKey = Crypto::Sha256::Hmac(result.ImageSecret, keys.ImageSeed);
-    const auto wrapped = Wrap(imageKey, keys.MountModulus);
-    std::copy(wrapped.begin(), wrapped.end(), result.ImageKey.begin());
-    Crypto::Sha3::Shake128(Crypto::Sha3::Compute(imageKey), std::span(result.ImageKey).subspan(384));
+    const auto wrapped = Wrap(result.ImageSecret, keys.MountModulus);
+    for (std::size_t i = 0; i < result.ImageKey.size(); ++i) result.ImageKey[i] = wrapped[i % wrapped.size()];
 
     return result;
 }

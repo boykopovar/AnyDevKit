@@ -56,7 +56,7 @@ int run(std::FILE* report, const char* reportPath, Screen* screen) {
 
 int main(int argc, char** argv) {
     bool headless = ANYDEVKIT_CPP_HEADLESS;
-#ifdef _WIN32
+#if defined(_WIN32) || ANYDEVKIT_CPP_HEADLESS
     const char* reportPath = "CppStandardLibrary-results.txt";
 #else
     const char* reportPath = "/data/CppStandardLibrary-results.txt";

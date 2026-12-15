@@ -125,7 +125,7 @@ InnerImageInfo InnerImageBuilder::Build(const std::filesystem::path& input, cons
     InnerImageInfo result;
     std::uint64_t cursor = 0;
     nodes[3].Data.resize((files.size() + 3) * 4);
-    ImageWriter::Put(nodes[3].Data, 0, *std::min_element(files.begin(), files.end()), 4);
+    ImageWriter::Put(nodes[3].Data, 0, files.size() + 2, 4);
 
     for (std::size_t i = 0; i < files.size(); ++i) {
         auto& node = nodes[files[i]];

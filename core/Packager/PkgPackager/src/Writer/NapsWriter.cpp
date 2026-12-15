@@ -51,13 +51,13 @@ std::vector<std::byte> NapsWriter::Build(const InnerImageInfo& image) {
     for (std::uint64_t i = 0; i <= units; ++i) {
         const auto offset = std::min(i * unit, image.Size);
         const bool terminal = i == units;
-        const auto runIndex = 2 * (offset / unit);
-        const auto tweak = terminal ? 0 : offset >> 15;
-        if (tweak > 0xfffffff || runIndex > 0x7fffff) throw std::length_error("NAPS run base exceeds packed range");
+        const auto c256k = offset / unit;
+        const auto tweak = terminal ? 0 : offset >> 16;
+        if (tweak > 0xfffffff || c256k > 0x3fffff) throw std::length_error("NAPS run base exceeds packed range");
         const auto at = static_cast<std::size_t>(recordStart + i * 18);
-        const auto low = (offset % unit) | (std::uint64_t{1} << 18) | (tweak << 19) | ((runIndex & 0x7fff) << 49);
+        const auto low = (offset % unit) | (std::uint64_t{1} << 18) | (tweak << 20) | ((c256k & 0x3fff) << 50);
         ImageWriter::Put(result, at, low, 8);
-        ImageWriter::Put(result, at + 8, runIndex >> 15, 1);
+        ImageWriter::Put(result, at + 8, c256k >> 14, 1);
         std::uint64_t standard = offset % unit;
         if (terminal) {
             standard |= (std::uint64_t{1} << 19) | ((offset % unit) << 20);
