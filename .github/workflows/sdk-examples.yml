@@ -30,8 +30,10 @@ jobs:
       CMAKE_C_COMPILER_LAUNCHER: ccache
       CMAKE_CXX_COMPILER_LAUNCHER: ccache
       CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
-      CCACHE_MAXSIZE: 256M
+      CCACHE_COMPRESS: 'true'
+      CCACHE_MAXSIZE: 512M
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -48,7 +50,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update
+          sudo apt-get update -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-
           sudo apt-get install --no-install-recommends clang-18 llvm-18 lld-18 gcc-14 g++-14 ninja-build ccache
           sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-14 100
           sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-14 100
@@ -77,12 +79,14 @@ jobs:
           if (-not (Test-Path "$toolRoot/clang.exe")) { throw 'Missing UCRT64 compiler' }
           $toolRoot >> $env:GITHUB_PATH
       - name: Restore compiler cache
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: compiler_cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
         with:
           path: ${{ env.CCACHE_DIR }}
           key: ccache-v2-examples-${{ runner.os }}-${{ matrix.target }}-${{ matrix.example }}-${{ matrix.compiler }}-${{ github.sha }}
           restore-keys: ccache-v2-examples-${{ runner.os }}-${{ matrix.target }}-${{ matrix.example }}-${{ matrix.compiler }}-
       - name: Initialize compiler cache
+        id: init_cache
         shell: bash
         run: |
           ccache --version
@@ -139,7 +143,13 @@ jobs:
           if-no-files-found: error
           compression-level: 0
       - name: Compiler cache statistics
-        if: always()
+        if: always() && steps.init_cache.outcome == 'success'
         shell: bash
         run: ccache --show-stats
+      - name: Save compiler cache
+        if: always() && steps.init_cache.outcome == 'success' && steps.compiler_cache.outcome == 'success' && steps.compiler_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.compiler_cache.outputs.cache-primary-key }}
 

@@ -1,28 +1,57 @@
 [submodule "3rdparty/AnyPS5"]
 	path = 3rdparty/AnyPS5
 	url = https://github.com/boykopovar/AnyPS5.git
+	shallow = true
 [submodule "3rdparty/glslang"]
 	path = 3rdparty/glslang
 	url = https://github.com/KhronosGroup/glslang.git
+	shallow = true
 [submodule "3rdparty/opengnm-psbc"]
 	path = 3rdparty/opengnm-psbc
 	url = https://github.com/boykopovar/opengnm-psbc.git
+	shallow = true
 [submodule "3rdparty/opengnm"]
 	path = 3rdparty/opengnm
 	url = https://github.com/PS4-OpenGNM/opengnm.git
+	shallow = true
 [submodule "3rdparty/Vulkan-Headers"]
 	path = 3rdparty/Vulkan-Headers
 	url = https://github.com/KhronosGroup/Vulkan-Headers.git
+	shallow = true
 [submodule "3rdparty/SPIRV-Headers"]
 	path = 3rdparty/SPIRV-Headers
 	url = https://github.com/KhronosGroup/SPIRV-Headers.git
+	shallow = true
 [submodule "3rdparty/lodepng"]
 	path = 3rdparty/lodepng
 	url = https://github.com/lvandeve/lodepng.git
+	shallow = true
 [submodule "3rdparty/json"]
 	path = 3rdparty/json
 	url = https://github.com/nlohmann/json.git
+	shallow = true
 [submodule "3rdparty/ps5-nid-map"]
 	path = 3rdparty/ps5-nid-map
 	url = https://github.com/boykopovar/ps5-nid-map.git
+	shallow = true
 
+[submodule "3rdparty/mbedtls"]
+	path = 3rdparty/mbedtls
+	url = https://github.com/Mbed-TLS/mbedtls.git
+	shallow = true
+[submodule "3rdparty/curl"]
+	path = 3rdparty/curl
+	url = https://github.com/curl/curl.git
+	shallow = true
+[submodule "3rdparty/libarchive"]
+	path = 3rdparty/libarchive
+	url = https://github.com/libarchive/libarchive.git
+	shallow = true
+[submodule "3rdparty/zlib"]
+	path = 3rdparty/zlib
+	url = https://github.com/madler/zlib.git
+	shallow = true
+[submodule "3rdparty/xz"]
+	path = 3rdparty/xz
+	url = https://github.com/tukaani-project/xz.git
+	shallow = true
