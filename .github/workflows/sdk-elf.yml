@@ -101,6 +101,13 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: python tools/ci/BuildStandaloneElf.py --sdk build/sdk --deps build/dependencies --directory build/elf-project --target "$TARGET"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: matrix.target == 'ps5'
+        with:
+          name: standalone-elf-${{ matrix.host }}-ps5
+          path: build/elf-project/dist/ps5/ElfSmoke.elf
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: elf-logs-${{ matrix.host }}-${{ matrix.target }}
