@@ -39,7 +39,9 @@ jobs:
           persist-credentials: false
       - name: Fetch pinned submodules
         shell: bash
-        run: git submodule update --init --recursive --depth 1
+        run: |
+          git submodule update --init --depth 1 --no-recursive
+          git -C 3rdparty/mbedtls submodule update --init --depth 1
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.11'
