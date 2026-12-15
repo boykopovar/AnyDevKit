@@ -104,7 +104,7 @@ with tempfile.TemporaryDirectory(prefix="adk-project-", dir=Path(adk).parent) as
     assert not (root / "Invalid").exists()
     elf = root / "Standalone"
     run("init", "Standalone", "--kind", "elf", "--directory", elf, "--sdk", sdk, "--deps", dependencies)
-    assert {path.relative_to(elf).as_posix() for path in elf.rglob("*") if path.is_file()} == {"CMakeLists.txt", "CMakePresets.json", "src/Main.cpp"}
+    assert {path.relative_to(elf).as_posix() for path in elf.rglob("*") if path.is_file()} == {".gitignore", "CMakeLists.txt", "CMakePresets.json", "src/Main.cpp"}
     elfTemplate = Path(options.templates) / "StandaloneElf"
     for template in elfTemplate.rglob("*.in"):
         output = elf / template.relative_to(elfTemplate).with_suffix("")

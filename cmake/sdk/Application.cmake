@@ -80,7 +80,7 @@ function(adk_add_elf target)
     target_compile_features(${target} PRIVATE cxx_std_20)
     set_target_properties(${target} PROPERTIES CXX_EXTENSIONS OFF SUFFIX .elf RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/dist/ps5")
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror -fno-builtin -fno-stack-protector -fvisibility=hidden -fPIC -ffreestanding -nostdinc++)
-    target_link_options(${target} PRIVATE -nostdlib -fuse-ld=lld -pie "-Wl,--no-dynamic-linker,--entry=AnyDevKitElfEntry,--no-undefined,--build-id=none,-z,max-page-size=16384")
+    target_link_options(${target} PRIVATE -nostdlib -fuse-ld=lld -pie "-Wl,--no-dynamic-linker,--entry=AnyDevKitElfEntry,--no-undefined,--build-id=none,-z,max-page-size=16384,--defsym,__adk_bss_start=ADDR(.bss),--defsym,__adk_bss_end=ADDR(.bss)+SIZEOF(.bss)")
     set(CMAKE_CXX_STANDARD_LIBRARIES "" PARENT_SCOPE)
 endfunction()
 
