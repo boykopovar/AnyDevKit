@@ -4,6 +4,7 @@
 #include <nid/BinaryPatcherFactory.hpp>
 #include <nid/ExportExclusions.hpp>
 #include <cstring>
+#include <filesystem>
 #include <stdexcept>
 
 namespace AnyDevKit::PublicSdk {
@@ -39,14 +40,18 @@ void NidCommand::Run(std::string_view command, Arguments& arguments) {
     }
 
     arguments.Finish();
-    const auto source = Files::Read(Files::Path(input));
+    const auto inputPath = Files::Path(input);
+    const auto outputPath = Files::Path(output);
+    const auto source = Files::Read(inputPath);
+    const auto permissions = std::filesystem::status(inputPath).permissions();
     std::vector<std::uint8_t> bytes(source.size());
     if (!bytes.empty()) std::memcpy(bytes.data(), source.data(), source.size());
     if (windowsStartup) WindowsStartupBuilder::PrepareExecutable(std::as_writable_bytes(std::span(bytes)));
     const auto patcher = Nid::MakePatcher(bytes);
     if (!patcher) throw std::invalid_argument("Unsupported binary format");
     patcher->PatchNids(bytes, library, excluded, options);
-    Files::Write(Files::Path(output), std::as_bytes(std::span(bytes)));
+    Files::Write(outputPath, std::as_bytes(std::span(bytes)));
+    std::filesystem::permissions(outputPath, permissions, std::filesystem::perm_options::replace);
 }
 
 }
