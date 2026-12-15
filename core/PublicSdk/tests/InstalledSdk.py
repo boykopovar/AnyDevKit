@@ -20,7 +20,7 @@ sdk = root / "sdk"
 shutil.unpack_archive(archive, sdk)
 adk = sdk / "bin" / ("adk.exe" if sys.platform == "win32" else "adk")
 startup = "libAnyDevKitWindowsStartup.a" if sys.platform == "win32" else "libAnyDevKitLinuxStartup.a"
-for path in [adk, sdk / "lib" / startup, sdk / "LICENSE", sdk / "tools/setup.py", sdk / "lib/cmake/AnyDevKit/AnyDevKitConfig.cmake", sdk / "share/AnyDevKit/docs/USAGE.md"]:
+for path in [adk, sdk / "lib" / startup, sdk / "LICENSE", sdk / "LICENSING", sdk / "licences/AnyDevKit/AnyDevKit-MIT-0.txt", sdk / "tools/setup.py", sdk / "lib/cmake/AnyDevKit/AnyDevKitConfig.cmake", sdk / "share/AnyDevKit/docs/USAGE.md"]:
     if not path.is_file():
         raise RuntimeError(f"Missing installed file: {path}")
 for name in ["AnyDevKit", "AnyPS5", "glslang", "json", "lodepng", "opengnm", "opengnm-psbc", "ps5-nid-map", "SPIRV-Headers", "Vulkan-Headers"]:
