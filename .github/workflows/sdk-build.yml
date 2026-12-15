@@ -35,7 +35,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          submodules: recursive
+      - name: Fetch pinned submodules
+        shell: bash
+        run: git submodule update --init --recursive --depth 1
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.11'
