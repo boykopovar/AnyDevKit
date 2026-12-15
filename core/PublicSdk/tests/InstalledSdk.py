@@ -26,11 +26,16 @@ for path in [adk, sdk / "lib" / startup, sdk / "LICENSE", sdk / "LICENSING", sdk
 for name in ["AnyDevKit", "AnyPS5", "glslang", "json", "lodepng", "opengnm", "opengnm-psbc", "ps5-nid-map", "SPIRV-Headers", "Vulkan-Headers"]:
     if not (sdk / "licences" / name).is_dir() or not any(path.is_file() for path in (sdk / "licences" / name).rglob("*")):
         raise RuntimeError(f"Missing license files: {name}")
+native = (sdk / "licences/curl/COPYING").is_file()
+if native:
+    for name in ["libarchive", "zlib", "xz", "mbedtls"]:
+        if not (sdk / "licences" / name).is_dir() or not any(path.is_file() for path in (sdk / "licences" / name).rglob("*")):
+            raise RuntimeError(f"Missing license files: {name}")
 subprocess.run([adk, "--help"], check=True, cwd=root)
 subprocess.run([sys.executable, sdk / "tools/setup.py", "--help"], check=True, cwd=root)
 result = subprocess.run([adk, "setup", str(root), "--target", "ps5"], capture_output=True, text=True, cwd=root)
 if result.returncode == 0 or "Dependency directory already exists" not in result.stderr:
-    raise RuntimeError("Installed adk setup did not run tools/setup.py: " + result.stderr)
+    raise RuntimeError("Installed adk setup did not reject an existing directory: " + result.stderr)
 dependencies = root / "dependencies"
 dependencies.mkdir()
 subprocess.run([adk, "init", "Smoke", "--deps", dependencies], check=True, cwd=root)
@@ -49,6 +54,6 @@ subprocess.run([adk, "shader", "--input", source, "--stage", "vertex", "--header
 for name in ["shader.header", "shader.code", "shader.adk"]:
     if not (root / name).stat().st_size:
         raise RuntimeError(f"Empty shader output: {name}")
-subprocess.run([sys.executable, Path(__file__).with_name("ProjectCommands.py").resolve(), "--adk", adk, "--templates", sdk / "share/AnyDevKit/templates"], check=True, cwd=root, env=os.environ | {"TMP": str(root), "TEMP": str(root), "TMPDIR": str(root)})
+subprocess.run([sys.executable, Path(__file__).with_name("ProjectCommands.py").resolve(), "--adk", adk, "--templates", sdk / "share/AnyDevKit/templates", *(["--native-setup"] if native else [])], check=True, cwd=root, env=os.environ | {"TMP": str(root), "TEMP": str(root), "TMPDIR": str(root)})
 print("Installed SDK verification passed")
 

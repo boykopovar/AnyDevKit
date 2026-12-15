@@ -1,8 +1,8 @@
 # Usage
 
-Extract the latest [SDK](https://github.com/boykopovar/AnyDevKit/releases/latest). Add its `bin` directory to `PATH`. Install Python 3.11+ (optional for auto-setup), CMake 3.22+, Ninja, LLD and Clang 18+ or GCC 14+.
+Extract the latest [SDK](https://github.com/boykopovar/AnyDevKit/releases/latest). Add its `bin` directory to `PATH`. Install CMake 3.22+, Ninja, LLD and Clang 18+ or GCC 14+.
 
-`adk setup` has no native implementation; it runs `tools/setup.py` using system Python. Otherwise, run the script manually with Python 3.11+. `tools/setup.py` downloads [AnyPS5 v0.1.6](https://github.com/boykopovar/AnyPS5/releases/tag/v0.1.6) and [C++ runtime v0.2.0](https://github.com/boykopovar/llvm-cxx-ps/releases/tag/v0.2.0) and prepares C headers and import libraries. To use manually downloaded archives, pass `--cache <directory>`.
+`adk setup` downloads [AnyPS5 v0.1.6](https://github.com/boykopovar/AnyPS5/releases/tag/v0.1.6) and [C++ runtime v0.2.0](https://github.com/boykopovar/llvm-cxx-ps/releases/tag/v0.2.0) and prepares C headers and import libraries. To use cached archives, pass `--cache <directory>`. Builds with `ANYDEVKIT_NATIVE_SETUP=OFF` require Python 3.11+ and use `tools/setup.py`.
 
 ```sh
 adk setup .adk

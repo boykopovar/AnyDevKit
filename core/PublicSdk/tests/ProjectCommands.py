@@ -10,6 +10,7 @@ import tempfile
 parser = argparse.ArgumentParser()
 parser.add_argument("--adk", required=True)
 parser.add_argument("--templates", required=True)
+parser.add_argument("--native-setup", action="store_true")
 options = parser.parse_args()
 adk = str(Path(options.adk).resolve())
 
@@ -41,48 +42,55 @@ with tempfile.TemporaryDirectory(prefix="adk-project-", dir=Path(adk).parent) as
     pathPresets = json.loads((root / "PathProject/CMakePresets.json").read_text())
     for preset in pathPresets["configurePresets"]:
         assert Path(preset["cacheVariables"]["AnyDevKit_DIR"]) == sdk / "lib/cmake/AnyDevKit"
-    script = sdk / "tools/setup.py"
-    script.parent.mkdir()
-    script.write_text("import json, sys\nprint(json.dumps(sys.argv[1:]))\nraise SystemExit(7 if '--fail' in sys.argv else 0)\n")
-    environment = dict(os.environ, PATH=str(Path(sys.executable).parent))
-    forwarded = [str(root / 'deps with spaces'), '--target', 'windows', '--target', 'ps5', '--cache', 'quotes" and trailing\\', '& echo forbidden']
-    result = subprocess.run([installed, 'setup', *forwarded], env=environment, capture_output=True, text=True)
-    assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout) == forwarded
-    result = subprocess.run([installed, 'setup', '--fail'], env=environment, capture_output=True, text=True)
-    assert result.returncode != 0 and 'exited with code 7' in result.stderr
-    result = subprocess.run([installed, 'setup', 'deps'], env=dict(os.environ, PATH=str(root)), capture_output=True, text=True)
-    assert result.returncode != 0 and 'Python 3.11+ not found' in result.stderr
-    if sys.platform == "win32":
-        launcher = root / "python launcher"
-        launcher.mkdir()
-        shutil.copy2(sys._base_executable, launcher / "py.exe")
-        for library in Path(sys.base_prefix).glob("*.dll"):
-            shutil.copy2(library, launcher / library.name)
-        launcherEnvironment = dict(os.environ, PATH=str(launcher), PYTHONHOME=sys.base_prefix)
-        result = subprocess.run([installed, 'setup', *forwarded], env=launcherEnvironment, capture_output=True, text=True)
+    if options.native_setup:
+        result = subprocess.run([installed, 'setup', str(root)], env=dict(os.environ, PATH=""), capture_output=True, text=True)
+        assert result.returncode != 0 and 'Dependency directory already exists' in result.stderr
+        result = subprocess.run([installed, 'setup', root / 'invalid', '--target', 'invalid'], capture_output=True, text=True)
+        assert result.returncode != 0 and 'Invalid setup target' in result.stderr
+        assert not (root / 'invalid').exists()
+    else:
+        script = sdk / "tools/setup.py"
+        script.parent.mkdir()
+        script.write_text("import json, sys\nprint(json.dumps(sys.argv[1:]))\nraise SystemExit(7 if '--fail' in sys.argv else 0)\n")
+        environment = dict(os.environ, PATH=str(Path(sys.executable).parent))
+        forwarded = [str(root / 'deps with spaces'), '--target', 'windows', '--target', 'ps5', '--cache', 'quotes" and trailing\\', '& echo forbidden']
+        result = subprocess.run([installed, 'setup', *forwarded], env=environment, capture_output=True, text=True)
         assert result.returncode == 0, result.stderr
         assert json.loads(result.stdout) == forwarded
-    else:
-        decoys = root / "python decoys"
-        decoys.mkdir()
-        (decoys / "python3").write_text("not a program\n")
-        (decoys / "python3").chmod(0o644)
-        locked = root / "locked path"
-        locked.mkdir()
-        locked.chmod(0)
-        versioned = root / "versioned python"
-        versioned.mkdir()
-        (versioned / "python3.11").symlink_to(sys.executable)
-        paths = [f"{decoys}{os.pathsep}{environment['PATH']}", f"{locked}{os.pathsep}{environment['PATH']}", str(versioned)]
-        for path in paths:
-            result = subprocess.run([installed, 'setup', *forwarded], env=dict(os.environ, PATH=path), capture_output=True, text=True)
-            assert result.returncode == 0, path + ": " + result.stderr
+        result = subprocess.run([installed, 'setup', '--fail'], env=environment, capture_output=True, text=True)
+        assert result.returncode != 0 and 'exited with code 7' in result.stderr
+        result = subprocess.run([installed, 'setup', 'deps'], env=dict(os.environ, PATH=str(root)), capture_output=True, text=True)
+        assert result.returncode != 0 and 'Python 3.11+ not found' in result.stderr
+        if sys.platform == "win32":
+            launcher = root / "python launcher"
+            launcher.mkdir()
+            shutil.copy2(sys._base_executable, launcher / "py.exe")
+            for library in Path(sys.base_prefix).glob("*.dll"):
+                shutil.copy2(library, launcher / library.name)
+            launcherEnvironment = dict(os.environ, PATH=str(launcher), PYTHONHOME=sys.base_prefix)
+            result = subprocess.run([installed, 'setup', *forwarded], env=launcherEnvironment, capture_output=True, text=True)
+            assert result.returncode == 0, result.stderr
             assert json.loads(result.stdout) == forwarded
-        locked.chmod(0o755)
-    script.unlink()
-    result = subprocess.run([installed, 'setup', 'deps'], env=environment, capture_output=True, text=True)
-    assert result.returncode != 0 and 'Missing SDK tools/setup.py' in result.stderr
+        else:
+            decoys = root / "python decoys"
+            decoys.mkdir()
+            (decoys / "python3").write_text("not a program\n")
+            (decoys / "python3").chmod(0o644)
+            locked = root / "locked path"
+            locked.mkdir()
+            locked.chmod(0)
+            versioned = root / "versioned python"
+            versioned.mkdir()
+            (versioned / "python3.11").symlink_to(sys.executable)
+            paths = [f"{decoys}{os.pathsep}{environment['PATH']}", f"{locked}{os.pathsep}{environment['PATH']}", str(versioned)]
+            for path in paths:
+                result = subprocess.run([installed, 'setup', *forwarded], env=dict(os.environ, PATH=path), capture_output=True, text=True)
+                assert result.returncode == 0, path + ": " + result.stderr
+                assert json.loads(result.stdout) == forwarded
+            locked.chmod(0o755)
+        script.unlink()
+        result = subprocess.run([installed, 'setup', 'deps'], env=environment, capture_output=True, text=True)
+        assert result.returncode != 0 and 'Missing SDK tools/setup.py' in result.stderr
     dependencies = root / "dependencies with spaces"
     dependencies.mkdir()
     project = root / "Demo"
