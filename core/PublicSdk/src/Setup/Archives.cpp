@@ -5,6 +5,8 @@
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
+#include <limits>
+#include <map>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -89,7 +91,7 @@ void extract(archive* reader, const std::filesystem::path& destination, const Ar
             if (std::filesystem::exists(output)) throw std::runtime_error("Duplicate archive file: " + output.string());
             std::ofstream file(output, std::ios::binary | std::ios::trunc);
             if (!file) throw std::runtime_error("Cannot write archive file: " + output.string());
-            std::array<char, 1024 * 1024> buffer{};
+            std::vector<char> buffer(1024 * 1024);
             while (true) {
                 const auto count = archive_read_data(reader, buffer.data(), buffer.size());
                 if (count < 0) throw std::runtime_error("Cannot read archive data");
@@ -116,14 +118,7 @@ void extract(archive* reader, const std::filesystem::path& destination, const Ar
     }
 }
 
-}
-
-void Archives::Extract(const std::filesystem::path& source, const std::filesystem::path& destination, const Filter& filter) {
-    auto reader = open(source);
-    extract(reader.get(), destination, filter);
-}
-
-void Archives::ExtractDebian(const std::filesystem::path& source, const std::filesystem::path& destination) {
+void withDebianData(const std::filesystem::path& source, const std::function<void(archive*)>& operation) {
     auto reader = open(source);
     archive_entry* entry = nullptr;
     bool found = false;
@@ -137,7 +132,7 @@ void Archives::ExtractDebian(const std::filesystem::path& source, const std::fil
         if (found) throw std::runtime_error("Duplicate Debian data archive");
         found = true;
         const auto length = archive_entry_size(entry);
-        if (length < 0) throw std::runtime_error("Invalid Debian data archive size");
+        if (length < 0 || static_cast<std::uintmax_t>(length) > std::numeric_limits<std::size_t>::max()) throw std::runtime_error("Invalid Debian data archive size");
         std::vector<char> bytes(static_cast<std::size_t>(length));
         std::size_t offset = 0;
         while (offset < bytes.size()) {
@@ -150,13 +145,53 @@ void Archives::ExtractDebian(const std::filesystem::path& source, const std::fil
         archive_read_support_filter_all(nested.get());
         archive_read_support_format_tar(nested.get());
         if (archive_read_open_memory(nested.get(), bytes.data(), bytes.size()) != ARCHIVE_OK) throw std::runtime_error("Cannot open Debian data archive");
-        extract(nested.get(), destination, [](const std::filesystem::path& path) -> std::optional<std::filesystem::path> {
-            const auto value = path.generic_string();
-            if (value.starts_with("usr/include/") || (value.starts_with("usr/share/doc/") && value.ends_with("/copyright"))) return path;
-            return std::nullopt;
-        });
+        operation(nested.get());
     }
     if (!found) throw std::runtime_error("Debian package has no data archive");
+}
+
+}
+
+void Archives::Extract(const std::filesystem::path& source, const std::filesystem::path& destination, const Filter& filter) {
+    auto reader = open(source);
+    extract(reader.get(), destination, filter);
+}
+
+void Archives::ExtractDebian(const std::filesystem::path& source, const std::filesystem::path& destination, bool includeHeaders) {
+    withDebianData(source, [&](archive* reader) {
+        extract(reader, destination, [includeHeaders](const std::filesystem::path& path) -> std::optional<std::filesystem::path> {
+            const auto value = path.generic_string();
+            if ((includeHeaders && value.starts_with("usr/include/")) || (value.starts_with("usr/share/doc/") && value.ends_with("/copyright"))) return path;
+            return std::nullopt;
+        });
+    });
+}
+
+std::map<std::string, std::string> Archives::ReadDebianHeaders(const std::filesystem::path& source) {
+    std::map<std::string, std::string> result;
+    withDebianData(source, [&](archive* reader) {
+        archive_entry* entry = nullptr;
+        while (true) {
+            const auto status = archive_read_next_header(reader, &entry);
+            if (status == ARCHIVE_EOF) break;
+            if (status != ARCHIVE_OK) throw std::runtime_error("Cannot read Debian data archive");
+            const auto* name = archive_entry_pathname(entry);
+            if (!name) throw std::runtime_error("Debian data entry has no path");
+            const auto relative = safePath(name).generic_string();
+            if (relative.starts_with("usr/include/") && archive_entry_filetype(entry) == AE_IFREG && !archive_entry_hardlink(entry)) {
+                std::string bytes;
+                std::array<char, 65536> buffer{};
+                while (true) {
+                    const auto count = archive_read_data(reader, buffer.data(), buffer.size());
+                    if (count < 0) throw std::runtime_error("Cannot read Debian header");
+                    if (count == 0) break;
+                    bytes.append(buffer.data(), static_cast<std::size_t>(count));
+                }
+                if (!result.emplace(relative.substr(std::string_view("usr/include/").size()), std::move(bytes)).second) throw std::runtime_error("Duplicate Debian header");
+            } else if (archive_read_data_skip(reader) != ARCHIVE_OK) throw std::runtime_error("Cannot skip Debian entry");
+        }
+    });
+    return result;
 }
 
 }
