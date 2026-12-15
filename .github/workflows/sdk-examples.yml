@@ -30,8 +30,10 @@ jobs:
       CMAKE_C_COMPILER_LAUNCHER: ccache
       CMAKE_CXX_COMPILER_LAUNCHER: ccache
       CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
-      CCACHE_MAXSIZE: 256M
+      CCACHE_COMPRESS: 'true'
+      CCACHE_MAXSIZE: 512M
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
