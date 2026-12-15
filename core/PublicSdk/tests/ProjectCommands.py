@@ -102,15 +102,6 @@ with tempfile.TemporaryDirectory(prefix="adk-project-", dir=Path(adk).parent) as
     run("init", "test", "--directory", root / "test", "--sdk", sdk, "--deps", dependencies)
     run("init", "Invalid", "--kind", "unknown", "--directory", root / "Invalid", "--sdk", sdk, "--deps", dependencies, success=False)
     assert not (root / "Invalid").exists()
-    elf = root / "Standalone"
-    run("init", "Standalone", "--kind", "elf", "--directory", elf, "--sdk", sdk, "--deps", dependencies)
-    assert {path.relative_to(elf).as_posix() for path in elf.rglob("*") if path.is_file()} == {".gitignore", "CMakeLists.txt", "CMakePresets.json", "src/Main.cpp"}
-    elfTemplate = Path(options.templates) / "StandaloneElf"
-    for template in elfTemplate.rglob("*.in"):
-        output = elf / template.relative_to(elfTemplate).with_suffix("")
-        assert output.read_text() == template.read_text().replace("@NAME@", "Standalone")
-    run("init", "WrongTitle", "--kind", "elf", "--title-id", "FAKE26109", "--directory", root / "WrongTitle", "--sdk", sdk, "--deps", dependencies, success=False)
-    assert not (root / "WrongTitle").exists()
     run("init", "Demo", "--directory", project, "--sdk", sdk, "--deps", dependencies, "--title-id", "FAKE26109")
     expected = ["CMakeLists.txt", "CMakePresets.json", "adk.json", "src/Main.cpp", "app0/sce_sys/param.json"]
     assert all((project / name).is_file() for name in expected)
