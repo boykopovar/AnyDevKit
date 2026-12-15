@@ -37,6 +37,12 @@ struct HeadersDeleter {
 
 using Headers = std::unique_ptr<curl_slist, HeadersDeleter>;
 
+template<class TValue>
+void setOption(CURL* handle, CURLoption option, TValue value) {
+    const auto status = curl_easy_setopt(handle, option, value);
+    if (status != CURLE_OK) throw std::runtime_error("Cannot configure HTTPS: " + std::string(curl_easy_strerror(status)));
+}
+
 #ifdef __APPLE__
 std::string appleCertificates() {
     CFArrayRef anchors = nullptr;
@@ -138,21 +144,21 @@ void perform(std::string_view url, curl_write_callback callback, void* context) 
     CurlHandle handle(curl_easy_init());
     if (!handle) throw std::runtime_error("Cannot initialize HTTPS");
     const auto address = std::string(url);
-    curl_easy_setopt(handle.get(), CURLOPT_URL, address.c_str());
-    curl_easy_setopt(handle.get(), CURLOPT_FOLLOWLOCATION, 1L);
-    curl_easy_setopt(handle.get(), CURLOPT_PROTOCOLS_STR, "https");
-    curl_easy_setopt(handle.get(), CURLOPT_REDIR_PROTOCOLS_STR, "https");
-    curl_easy_setopt(handle.get(), CURLOPT_FAILONERROR, 1L);
-    curl_easy_setopt(handle.get(), CURLOPT_CONNECTTIMEOUT, 120L);
-    curl_easy_setopt(handle.get(), CURLOPT_LOW_SPEED_TIME, 120L);
-    curl_easy_setopt(handle.get(), CURLOPT_LOW_SPEED_LIMIT, 1L);
-    curl_easy_setopt(handle.get(), CURLOPT_USERAGENT, "AnyDevKit-dependencies");
-    curl_easy_setopt(handle.get(), CURLOPT_WRITEFUNCTION, callback);
-    curl_easy_setopt(handle.get(), CURLOPT_WRITEDATA, context);
+    setOption(handle.get(), CURLOPT_URL, address.c_str());
+    setOption(handle.get(), CURLOPT_FOLLOWLOCATION, 1L);
+    setOption(handle.get(), CURLOPT_PROTOCOLS_STR, "https");
+    setOption(handle.get(), CURLOPT_REDIR_PROTOCOLS_STR, "https");
+    setOption(handle.get(), CURLOPT_FAILONERROR, 1L);
+    setOption(handle.get(), CURLOPT_CONNECTTIMEOUT, 120L);
+    setOption(handle.get(), CURLOPT_LOW_SPEED_TIME, 120L);
+    setOption(handle.get(), CURLOPT_LOW_SPEED_LIMIT, 1L);
+    setOption(handle.get(), CURLOPT_USERAGENT, "AnyDevKit-dependencies");
+    setOption(handle.get(), CURLOPT_WRITEFUNCTION, callback);
+    setOption(handle.get(), CURLOPT_WRITEDATA, context);
 #ifdef __APPLE__
     static const std::string certificates = appleCertificates();
     curl_blob authorities{const_cast<char*>(certificates.data()), certificates.size(), CURL_BLOB_COPY};
-    curl_easy_setopt(handle.get(), CURLOPT_CAINFO_BLOB, &authorities);
+    setOption(handle.get(), CURLOPT_CAINFO_BLOB, &authorities);
 #endif
     Headers headers(curl_slist_append(nullptr, "Accept: application/vnd.github+json"));
     if (!headers) throw std::runtime_error("Cannot create HTTPS headers");
@@ -164,7 +170,7 @@ void perform(std::string_view url, curl_write_callback callback, void* context) 
             headers.reset(next);
         }
     }
-    curl_easy_setopt(handle.get(), CURLOPT_HTTPHEADER, headers.get());
+    setOption(handle.get(), CURLOPT_HTTPHEADER, headers.get());
     const auto status = curl_easy_perform(handle.get());
     if (status != CURLE_OK) throw std::runtime_error("HTTPS request failed: " + std::string(curl_easy_strerror(status)) + ": " + address);
 }
