@@ -67,5 +67,5 @@ cmake --preset <target>
 cmake --build --preset <target>
 ```
 
-Use `windows`, `linux` or `ps5` as `<target>`. The PS5 output is `dist/ps5/MyTool.elf` for an ELF Loader. It has no application metadata, PRX imports or C++ runtime; `adk package` does not apply. Desktop outputs are `dist/windows/MyTool.exe` and `dist/linux/MyTool`.
+Use `windows`, `linux` or `ps5` as `<target>`. The PS5 output is `dist/ps5/MyTool.elf` for an ELF Loader. It uses freestanding C++20 without PRX imports, C++ runtime, global constructors or TLS; `adk package` does not apply. Desktop outputs use the ADK runtime: `dist/windows/MyTool.exe` and `dist/linux/MyTool`.
 

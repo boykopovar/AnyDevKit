@@ -81,6 +81,8 @@ function(adk_add_elf target)
     set_target_properties(${target} PROPERTIES CXX_EXTENSIONS OFF SUFFIX .elf RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/dist/ps5")
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror -fno-builtin -fno-stack-protector -fvisibility=hidden -fPIC -ffreestanding -nostdinc++)
     target_link_options(${target} PRIVATE -nostdlib -fuse-ld=lld -pie "-Wl,--no-dynamic-linker,--entry=AnyDevKitElfEntry,--no-undefined,--build-id=none,-z,max-page-size=16384,--defsym,__adk_bss_start=ADDR(.bss),--defsym,__adk_bss_end=ADDR(.bss)+SIZEOF(.bss)")
+    set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${ADK_EXECUTABLE}")
+    add_custom_command(TARGET ${target} POST_BUILD COMMAND "${ADK_EXECUTABLE}" elf-check --input "$<TARGET_FILE:${target}>" VERBATIM)
     set(CMAKE_CXX_STANDARD_LIBRARIES "" PARENT_SCOPE)
 endfunction()
 

@@ -6,6 +6,7 @@
 #include "Commands/SetupCommand.hpp"
 #include "Commands/MetadataCommand.hpp"
 #include "Commands/NidCommand.hpp"
+#include "Commands/ElfCommand.hpp"
 #include "Commands/PackagingCommand.hpp"
 #include "Commands/ShaderCommand.hpp"
 #include "Commands/ShaderPipelineCommand.hpp"
@@ -41,7 +42,7 @@ void Application::Run(std::span<const std::string> arguments, const std::filesys
 
     using Handler = void (*)(std::string_view, Arguments&);
     const std::map<std::string, Handler> commands{
-        {"build", BuildCommand::Run}, {"nid", NidCommand::Run}, {"exports", NidCommand::Run},
+        {"build", BuildCommand::Run}, {"nid", NidCommand::Run}, {"exports", NidCommand::Run}, {"elf-check", ElfCommand::Run},
         {"ps5-elf", PackagingCommand::Run}, {"eboot", PackagingCommand::Run},
         {"pfs", PackagingCommand::Run}, {"ffpfsc", PackagingCommand::Run}, {"pkg", PackagingCommand::Run},
         {"shader-pipeline", ShaderPipelineCommand::Run}, {"param", MetadataCommand::Run}, {"png", MetadataCommand::Run}, {"dds", MetadataCommand::Run},

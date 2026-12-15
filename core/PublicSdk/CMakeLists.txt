@@ -10,6 +10,7 @@ add_library(AnyDevKitPublicSdk STATIC
     src/Commands/BuildCommand.cpp
     src/Commands/MetadataCommand.cpp
     src/Commands/NidCommand.cpp
+    src/Commands/ElfCommand.cpp
     src/Commands/PackagingCommand.cpp
     src/Commands/ShaderPipelineCommand.cpp
     src/Commands/ShaderCommand.cpp

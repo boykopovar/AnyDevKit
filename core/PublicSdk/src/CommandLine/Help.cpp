@@ -36,6 +36,7 @@ nid --input binary --output binary [--exec [--only-sce] [--windows-startup]] [--
   Automatically detects PE, ELF or Mach-O. Library mode requires --library.
   Uses AnyPS5 NID rules. Source remains unchanged.
 exports --input binary --output text
+elf-check --input payload.elf
 ps5-elf --input linked.elf --output application.elf <elf>
 eboot --input application.elf --output eboot.bin [self]
 param --output param.json <metadata>
@@ -105,7 +106,7 @@ Boolean flags accept an optional true or false value.
 All outputs must be new; parent directories must exist. Unknown options fail.
 )HELP";
     if (command.empty()) { std::cout << text; return; }
-    const std::set<std::string_view> commands{"init", "setup", "update", "package", "build", "nid", "exports", "ps5-elf", "eboot", "param", "png", "dds", "windows-startup", "pfs", "ffpfsc", "pkg", "shader", "shader-pipeline", "spirv", "agc"};
+    const std::set<std::string_view> commands{"init", "setup", "update", "package", "build", "nid", "exports", "elf-check", "ps5-elf", "eboot", "param", "png", "dds", "windows-startup", "pfs", "ffpfsc", "pkg", "shader", "shader-pipeline", "spirv", "agc"};
     if (!commands.contains(command)) throw std::invalid_argument("Unknown command: " + std::string(command));
     const auto start = text.find("\n" + std::string(command) + " ");
     auto end = text.find('\n', start + 1);

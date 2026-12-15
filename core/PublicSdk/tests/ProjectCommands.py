@@ -156,7 +156,7 @@ with tempfile.TemporaryDirectory(prefix="adk-project-", dir=Path(adk).parent) as
     config.write_text(json.dumps(value))
     run("package", "--target", "ps5", "--project", project, success=False)
     assert not (project / "dist").exists()
-    for command in ["init", "setup", "update", "package", "shader", "shader-pipeline", "nid", "build"]:
+    for command in ["init", "setup", "update", "package", "shader", "shader-pipeline", "nid", "elf-check", "build"]:
         assert "adk " + command in run(command, "--help").stdout
     assert "shader options" in run("shader-pipeline", "--help").stdout
     run("unknown", "--help", success=False)
