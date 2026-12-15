@@ -1,5 +1,8 @@
-set(ZLIB_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-add_subdirectory("${PROJECT_SOURCE_DIR}/3rdparty/zlib" "${CMAKE_CURRENT_BINARY_DIR}/zlib" EXCLUDE_FROM_ALL)
+set(zlibRoot "${PROJECT_SOURCE_DIR}/3rdparty/zlib")
+set(zlibSources adler32.c compress.c crc32.c deflate.c gzclose.c gzlib.c gzread.c gzwrite.c inflate.c infback.c inftrees.c inffast.c trees.c uncompr.c zutil.c)
+list(TRANSFORM zlibSources PREPEND "${zlibRoot}/")
+add_library(zlibstatic STATIC ${zlibSources})
+target_include_directories(zlibstatic PUBLIC "${zlibRoot}")
 
 set(XZ_NLS OFF CACHE BOOL "" FORCE)
 set(XZ_TOOL_XZ OFF CACHE BOOL "" FORCE)
