@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix="adk-project-", dir=Path(adk).parent) as
     environment = dict(os.environ, PATH=str(installed.parent))
     command = [os.environ["COMSPEC"], "/d", "/c", "adk"] if sys.platform == "win32" else ["adk"]
     result = subprocess.run([*command, "--version"], cwd=root, env=environment, capture_output=True, text=True)
-    assert result.returncode == 0 and result.stdout.startswith("adk "), result.stderr
+    assert result.returncode == 0 and result.stdout.startswith("adk "), f"exit={result.returncode} stdout={result.stdout!r} stderr={result.stderr!r}"
     result = subprocess.run(["adk", "--help"], executable=installed, cwd=installed.parent, env=dict(os.environ, PATH=""), capture_output=True, text=True)
     assert result.returncode == 0 and "adk <command>" in result.stdout, result.stderr
     localDependencies = root / "local dependencies"
