@@ -47,6 +47,8 @@ if not any(flags & 1 and address <= entry < address + fileSize for _, flags, _, 
 relocations = 0
 for index in range(sectionCount):
     _, kind, _, _, offset, size, _, _, _, entrySize = read("<IIQQQQIIQQ", sectionOffset + index * sectionSize)
+    if kind in (9, 14, 15, 16, 19) and size:
+        raise ValueError("Unsupported ELF initialization or relocation section")
     if kind == 4:
         if entrySize != 24 or size % entrySize or offset + size > len(data):
             raise ValueError("Invalid ELF relocation section")
@@ -72,7 +74,7 @@ for segment in segments:
         raise ValueError("Invalid ELF dynamic table")
     for location in range(offset, offset + size, 16):
         tag, _ = read("<qQ", location)
-        if tag in (1, 23):
+        if tag in (1, 17, 23, 0x6FFFE000):
             raise ValueError("ELF contains unsupported dynamic imports")
 
 print(f"ELF Loader layout verified: {len(loads)} load segments, {relocations} relative relocations")
