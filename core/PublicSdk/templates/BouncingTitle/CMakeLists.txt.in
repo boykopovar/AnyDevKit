@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT-0
 cmake_minimum_required(VERSION 3.22.1)
 project(@NAME@ LANGUAGES C CXX)
 find_package(AnyDevKit CONFIG REQUIRED)

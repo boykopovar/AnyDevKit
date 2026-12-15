@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #version 450
 layout(location = 0) in vec2 coordinate;
 layout(location = 1) flat in vec4 color;

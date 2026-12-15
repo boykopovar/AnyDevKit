@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #include "Error.hpp"
 
 int Check(int result, const char* operation) {

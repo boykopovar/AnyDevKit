@@ -3,7 +3,6 @@ from pathlib import Path
 
 def files(sdk: Path, dependencies: Path, target: str):
     entries = (
-        (sdk / "licences/AnyDevKit/LICENSE", "AnyDevKit/LICENSE"),
         (sdk / "licences/AnyPS5/LICENSE", "AnyPS5/LICENSE"),
         (sdk / "licences/AnyPS5/Winpthreads-COPYING.txt", "AnyPS5/Winpthreads-COPYING.txt"),
         (sdk / "licences/AnyPS5/Unicode-LICENSE.txt", "AnyPS5/Unicode-LICENSE.txt"),

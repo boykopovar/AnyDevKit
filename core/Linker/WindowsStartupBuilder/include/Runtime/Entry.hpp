@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #ifndef ANYDEVKIT_WINDOWS_ENTRY_HPP
 #define ANYDEVKIT_WINDOWS_ENTRY_HPP
 

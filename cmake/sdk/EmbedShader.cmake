@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT-0
 file(STRINGS "${DIRECTORY}/bindings.adk" fields)
 list(POP_FRONT fields version)
 if(NOT version STREQUAL "adk-psbc-metadata-v1")

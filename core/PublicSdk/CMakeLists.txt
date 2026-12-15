@@ -110,7 +110,9 @@ add_custom_target(package_sdk
     DEPENDS ${sdkDependencies}
     VERBATIM)
 install(FILES "${PROJECT_SOURCE_DIR}/LICENSE" DESTINATION . COMPONENT sdk)
+install(FILES "${PROJECT_SOURCE_DIR}/LICENSING" DESTINATION . COMPONENT sdk)
 install(FILES "${PROJECT_SOURCE_DIR}/LICENSE" DESTINATION licences/AnyDevKit COMPONENT sdk)
+install(FILES "${PROJECT_SOURCE_DIR}/licences/AnyDevKit-MIT-0.txt" DESTINATION licences/AnyDevKit COMPONENT sdk)
 
 foreach(dependency AnyPS5 lodepng opengnm-psbc opengnm SPIRV-Headers)
     install(FILES "${PROJECT_SOURCE_DIR}/3rdparty/${dependency}/LICENSE" DESTINATION "licences/${dependency}" COMPONENT sdk)

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #include "Runtime/Entry.hpp"
 #include "Runtime/PeRelocations.hpp"
 #include "Runtime/StartupError.hpp"

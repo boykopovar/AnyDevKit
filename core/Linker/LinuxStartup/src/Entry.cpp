@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #include "Entry.hpp"
 #include "prx/libc/include/ApplicationHeap.hpp"
 #include <array>

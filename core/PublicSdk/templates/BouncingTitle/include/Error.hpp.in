@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT-0
 #ifndef @NAME@_Error_hpp
 #define @NAME@_Error_hpp
 struct Error final {

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT-0
  .text
 .globl _start
 .type _start,@function
