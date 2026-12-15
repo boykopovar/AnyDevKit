@@ -34,12 +34,13 @@ void replace(std::string& text, std::string_view token, const std::string& value
 void ProjectCommand::Init(const std::string& name, Arguments& arguments, const std::filesystem::path& sdkRoot) {
     if (name.empty() || name.size() > 64 || !std::ranges::all_of(name, [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'; }) || (name.front() >= '0' && name.front() <= '9')) throw std::invalid_argument("Project name must be a C++ identifier of at most 64 characters");
     if (std::ranges::find(ReservedTargets, name) != ReservedTargets.end()) throw std::invalid_argument("Project name is reserved by CMake: " + name);
+    const auto kind = arguments.Optional("kind", "app");
+    if (kind != "app" && kind != "elf") throw std::invalid_argument("Project kind must be app or elf");
+    if (kind == "elf") throw std::runtime_error("Standalone ELF projects are not implemented yet");
     const auto directory = Files::Path(arguments.Optional("directory", name));
     const auto sdk = std::filesystem::canonical(Files::Path(arguments.Optional("sdk", Files::Text(sdkRoot))));
     const auto dependencyRoot = std::filesystem::canonical(Files::Path(arguments.Require("deps")));
     if (!std::filesystem::is_directory(dependencyRoot)) throw std::invalid_argument("Dependency path must be a directory");
-    const auto kind = arguments.Optional("kind", "app");
-    if (kind != "app" && kind != "elf") throw std::invalid_argument("Project kind must be app or elf");
     std::optional<std::string> metadata;
     if (kind == "app") {
         std::uint32_t hash = 2166136261u;
