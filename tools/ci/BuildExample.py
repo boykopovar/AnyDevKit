@@ -8,6 +8,7 @@ import sys
 import zipfile
 
 from Calculator3DShaders import generate
+from ExampleLicences import files as licence_files
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--sdk", type=Path, required=True)
@@ -95,6 +96,10 @@ for entry in commands:
         raise RuntimeError("Application compilation references the AnyPS5 submodule")
 run("build", ["cmake", "--build", "--preset", options.target, "--parallel", "4"])
 if options.target == "ps5":
+    for source, destination in licence_files(sdk, dependencies, options.target):
+        path = project / "app0/licences" / destination
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, path)
     run("ffpfsc", [adk, "package", "--target", "ps5"])
     output = project / "dist/ps5" / (options.example + ".ffpfsc")
     run("pkg", [adk, "package", "--target", "ps5", "--format", "pkg"])

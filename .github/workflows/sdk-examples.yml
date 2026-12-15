@@ -121,7 +121,7 @@ jobs:
           else
             version="dev-${GITHUB_SHA:0:12}"
           fi
-          python tools/ci/PackageExample.py --project build/example --deps build/dependencies --directory build/example-release --target "$TARGET" --example "$EXAMPLE" --version "$version"
+          python tools/ci/PackageExample.py --project build/example --sdk build/sdk --deps build/dependencies --directory build/example-release --target "$TARGET" --example "$EXAMPLE" --version "$version"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: matrix.example == 'Calculator3D' && matrix.compiler == 'clang'
         with:
