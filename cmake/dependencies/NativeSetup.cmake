@@ -3,6 +3,9 @@ set(zlibSources adler32.c compress.c crc32.c deflate.c gzclose.c gzlib.c gzread.
 list(TRANSFORM zlibSources PREPEND "${zlibRoot}/")
 add_library(zlibstatic STATIC ${zlibSources})
 target_include_directories(zlibstatic PUBLIC "${zlibRoot}")
+if(UNIX)
+    target_compile_definitions(zlibstatic PRIVATE Z_HAVE_UNISTD_H)
+endif()
 
 set(XZ_NLS OFF CACHE BOOL "" FORCE)
 set(XZ_TOOL_XZ OFF CACHE BOOL "" FORCE)
