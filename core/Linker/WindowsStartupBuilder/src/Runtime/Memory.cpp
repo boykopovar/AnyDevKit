@@ -1,4 +1,5 @@
 #include "Runtime/Memory.hpp"
+#include "Runtime/Memchr.hpp"
 #include "prx/libc/include/Api.hpp"
 
 extern "C" {
@@ -9,5 +10,5 @@ int memcmp(const void* left, const void* right, std::size_t count) { return memc
 std::size_t strlen(const char* text) { return strlen_nid_postfix(text); }
 }
 
-auto memchr(const void* source, int value, std::size_t count) -> decltype(::memchr(source, value, count)) { return const_cast<void*>(memchr_nid_postfix(source, value, count)); }
+void* AnyDevKitMemchr(const void* source, int value, std::size_t count) { return const_cast<void*>(memchr_nid_postfix(source, value, count)); }
 
