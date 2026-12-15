@@ -1,4 +1,7 @@
 #include "Commands/SetupCommand.hpp"
+#if ANYDEVKIT_NATIVE_SETUP
+#include "Setup/Installer.hpp"
+#else
 #include <cerrno>
 #include <cstdlib>
 #include <stdexcept>
@@ -13,8 +16,10 @@
 
 extern char** environ;
 #endif
+#endif
 namespace AnyDevKit::PublicSdk {
 
+#if !ANYDEVKIT_NATIVE_SETUP
 namespace {
 
 #ifdef _WIN32
@@ -76,8 +81,13 @@ bool succeeds(const std::filesystem::path& executable, const std::vector<std::st
 }
 
 }
+#endif
 
 void SetupCommand::Run(std::span<const std::string> arguments, const std::filesystem::path& sdkRoot) {
+#if ANYDEVKIT_NATIVE_SETUP
+    static_cast<void>(sdkRoot);
+    Installer::Run(arguments);
+#else
     const auto script = sdkRoot / "tools/setup.py";
     if (!std::filesystem::is_regular_file(script)) throw std::runtime_error("Missing SDK tools/setup.py");
     const auto* environment = std::getenv("PATH");
@@ -116,6 +126,7 @@ void SetupCommand::Run(std::span<const std::string> arguments, const std::filesy
     }
 
     throw std::runtime_error("System Python 3.11+ not found; run tools/setup.py with Python 3.11+");
+#endif
 }
 
 }

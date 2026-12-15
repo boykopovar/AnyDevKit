@@ -16,7 +16,7 @@ package --target ps5 [--format ffpfsc|pkg] [--project directory] [build options]
   PKG uses public RSA moduli from the project dependencies or --deps directory.
   Reads adk.json; CLI options override project settings. Does not compile.
 setup directory [--target windows|linux|ps5]... [--compiler clang|gcc] [--cache directory] [--anyps5-version tag] [--anycxx-version tag]
-  Runs tools/setup.py with system Python 3.11+. No target selects all platforms.
+  Downloads release dependencies. No target selects all platforms.
 update [--project directory]
   Not implemented. Always fails; no lock file or downloads are created.
 
