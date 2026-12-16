@@ -1,0 +1,9 @@
+volatile int result;
+
+int main() {
+    if (result != 0) return 1;
+    int total = 0;
+    for (int value = 1; value <= 10; ++value) total += value;
+    result = total;
+    return result == 55 ? 0 : 1;
+}

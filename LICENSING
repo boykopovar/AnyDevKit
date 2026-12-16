@@ -2,6 +2,8 @@ Default: GPL-2.0-only (LICENSE).
 
 MIT-0 (licences/AnyDevKit-MIT-0.txt):
 core/PublicSdk/templates/BouncingTitle/**
+core/PublicSdk/templates/StandaloneElf/**
+core/Linker/ElfLoaderStartup/src/Entry.cpp
 core/Linker/LinuxStartup/include/Entry.hpp
 core/Linker/LinuxStartup/src/Entry.cpp
 core/Linker/LinuxStartup/src/Start.S

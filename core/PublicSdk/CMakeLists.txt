@@ -10,6 +10,7 @@ add_library(AnyDevKitPublicSdk STATIC
     src/Commands/BuildCommand.cpp
     src/Commands/MetadataCommand.cpp
     src/Commands/NidCommand.cpp
+    src/Commands/ElfCommand.cpp
     src/Commands/PackagingCommand.cpp
     src/Commands/ShaderPipelineCommand.cpp
     src/Commands/ShaderCommand.cpp
@@ -69,6 +70,7 @@ foreach(platform LinuxStartup)
     install(DIRECTORY "${PROJECT_SOURCE_DIR}/core/Linker/${platform}/include/" DESTINATION "share/AnyDevKit/startup/${platform}/include" COMPONENT sdk)
     install(DIRECTORY "${PROJECT_SOURCE_DIR}/core/Linker/${platform}/src/" DESTINATION "share/AnyDevKit/startup/${platform}/src" COMPONENT sdk FILES_MATCHING PATTERN "*.cpp" PATTERN "*.S")
 endforeach()
+install(FILES "${PROJECT_SOURCE_DIR}/core/Linker/ElfLoaderStartup/src/Entry.cpp" DESTINATION share/AnyDevKit/startup/ElfLoaderStartup/src COMPONENT sdk)
 if(TARGET AnyDevKitWindowsStartup)
     install(TARGETS AnyDevKitWindowsStartup ARCHIVE DESTINATION lib COMPONENT sdk)
 endif()

@@ -10,8 +10,9 @@ void Help::Print(std::string_view command) {
     constexpr std::string_view text = R"HELP(adk <command> [options]
 adk --version
 
-init Name --deps directory [--directory path] [--sdk path] [--title-id ID]
-  Creates editable CMake files, adk.json and app0/sce_sys/param.json.
+init Name --deps directory [--kind app|elf] [--directory path] [--sdk path] [--title-id ID]
+  app is the default and creates CMake files, adk.json and app0/sce_sys/param.json.
+  elf creates a standalone ELF Loader project for PS5, Windows and Linux.
 package --target ps5 [--format ffpfsc|pkg] [--project directory] [build options]
   PKG uses public RSA moduli from the project dependencies or --deps directory.
   Reads adk.json; CLI options override project settings. Does not compile.
@@ -35,6 +36,7 @@ nid --input binary --output binary [--exec [--only-sce] [--windows-startup]] [--
   Automatically detects PE, ELF or Mach-O. Library mode requires --library.
   Uses AnyPS5 NID rules. Source remains unchanged.
 exports --input binary --output text
+elf-check --input payload.elf
 ps5-elf --input linked.elf --output application.elf <elf>
 eboot --input application.elf --output eboot.bin [self]
 param --output param.json <metadata>
@@ -104,7 +106,7 @@ Boolean flags accept an optional true or false value.
 All outputs must be new; parent directories must exist. Unknown options fail.
 )HELP";
     if (command.empty()) { std::cout << text; return; }
-    const std::set<std::string_view> commands{"init", "setup", "update", "package", "build", "nid", "exports", "ps5-elf", "eboot", "param", "png", "dds", "windows-startup", "pfs", "ffpfsc", "pkg", "shader", "shader-pipeline", "spirv", "agc"};
+    const std::set<std::string_view> commands{"init", "setup", "update", "package", "build", "nid", "exports", "elf-check", "ps5-elf", "eboot", "param", "png", "dds", "windows-startup", "pfs", "ffpfsc", "pkg", "shader", "shader-pipeline", "spirv", "agc"};
     if (!commands.contains(command)) throw std::invalid_argument("Unknown command: " + std::string(command));
     const auto start = text.find("\n" + std::string(command) + " ");
     auto end = text.find('\n', start + 1);

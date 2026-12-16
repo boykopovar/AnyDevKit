@@ -100,9 +100,14 @@ with tempfile.TemporaryDirectory(prefix="adk-project-", dir=Path(adk).parent) as
         assert "reserved" in run("init", name, "--directory", root / name, "--sdk", sdk, "--deps", dependencies, success=False).stderr
         assert not (root / name).exists()
     run("init", "test", "--directory", root / "test", "--sdk", sdk, "--deps", dependencies)
+    run("init", "Invalid", "--kind", "unknown", "--directory", root / "Invalid", "--sdk", sdk, "--deps", dependencies, success=False)
+    assert not (root / "Invalid").exists()
     run("init", "Demo", "--directory", project, "--sdk", sdk, "--deps", dependencies, "--title-id", "FAKE26109")
     expected = ["CMakeLists.txt", "CMakePresets.json", "adk.json", "src/Main.cpp", "app0/sce_sys/param.json"]
     assert all((project / name).is_file() for name in expected)
+    explicit = root / "ExplicitApp"
+    run("init", "ExplicitApp", "--kind", "app", "--directory", explicit, "--sdk", sdk, "--deps", dependencies)
+    assert all((explicit / name).is_file() for name in expected)
     templateRoot = Path(options.templates) / "BouncingTitle"
     for template in templateRoot.rglob("*.in"):
         output = project / template.relative_to(templateRoot).with_suffix("")
@@ -142,7 +147,7 @@ with tempfile.TemporaryDirectory(prefix="adk-project-", dir=Path(adk).parent) as
     config.write_text(json.dumps(value))
     run("package", "--target", "ps5", "--project", project, success=False)
     assert not (project / "dist").exists()
-    for command in ["init", "setup", "update", "package", "shader", "shader-pipeline", "nid", "build"]:
+    for command in ["init", "setup", "update", "package", "shader", "shader-pipeline", "nid", "elf-check", "build"]:
         assert "adk " + command in run(command, "--help").stdout
     assert "shader options" in run("shader-pipeline", "--help").stdout
     run("unknown", "--help", success=False)
