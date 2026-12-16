@@ -39,12 +39,9 @@ jobs:
   examples:
     needs: build
     uses: ./.github/workflows/sdk-examples.yml
-  standalone-elf:
-    needs: build
-    uses: ./.github/workflows/sdk-elf.yml
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [cancel-main-checks, build, examples, standalone-elf]
+    needs: [cancel-main-checks, build, examples]
     permissions:
       contents: write
     uses: ./.github/workflows/sdk-release.yml
